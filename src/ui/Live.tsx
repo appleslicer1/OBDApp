@@ -1,6 +1,6 @@
-import type { Elm } from '../obd/elm';
+import type { Values } from '../obd/decode';
 import { num } from './labels';
-import { useLive } from './useLive';
+import { isCharging, power } from './charge';
 
 const PACK = { x: 104, y: 113, w: 172, h: 15 };
 
@@ -19,7 +19,7 @@ function Car({ soc }: { soc: number | null }) {
   );
 }
 
-function Row({ name, value, unit, digits = 1 }: { name: string; value: number | null | undefined; unit: string; digits?: number }) {
+export function Row({ name, value, unit, digits = 1 }: { name: string; value: number | null | undefined; unit: string; digits?: number }) {
   return (
     <div className="row">
       <dt>{name}</dt>
@@ -28,22 +28,25 @@ function Row({ name, value, unit, digits = 1 }: { name: string; value: number | 
   );
 }
 
-export function Live({ elm }: { elm: Elm }) {
-  const { values: v, fresh } = useLive(elm);
+const spread = (low: number | null | undefined, high: number | null | undefined, digits: number, unit: string) =>
+  low == null || high == null ? null : `${num(low, digits)} bis ${num(high, digits)} ${unit}`;
+
+export function Live({ values: v }: { values: Values }) {
   const soc = v.I4_HVBAT_SOC ?? null;
-  const [volts, amps] = [v.I4_HVBAT_V, v.I4_HVBAT_CURRENT];
-  const kw = volts != null && amps != null ? (volts * amps) / 1000 : null;
-  const [low, high] = [v.I4_HVBAT_CELL_V_MIN, v.I4_HVBAT_CELL_V_MAX];
-  const flow = kw === null ? 'Leistung unbekannt' : Math.abs(kw) < 0.5 ? 'Kaum Leistung' : kw < 0 ? 'aus dem Akku' : 'in den Akku';
+  const kw = power(v);
+  const flow = kw === null ? 'Leistung unbekannt'
+    : Math.abs(kw) < 0.5 ? 'kaum Leistung'
+      : kw > 0 ? 'aus dem Akku' : isCharging(v) ? 'lädt' : 'Rekuperation';
+  const temps = spread(v.I4_HVBAT_CT_MIN, v.I4_HVBAT_CT_MAX, 0, '°C');
+  const cells = spread(v.I4_CELL_V_MIN, v.I4_CELL_V_MAX, 3, 'V');
 
   return (
-    <main className={fresh ? 'live' : 'live old'}>
-      {!fresh && <p className="notice" role="status">Seit einigen Sekunden kommen keine neuen Werte. Ist das Auto noch an?</p>}
-      <section className="hero">
+    <main className="live">
+      <section>
         <Car soc={soc} />
         <div className="hero-values">
           <p className="big">{soc === null ? '–' : num(soc, 0)}<small>%</small></p>
-          <p className={kw !== null && kw > 0.5 ? 'power in' : 'power'}>
+          <p className={kw !== null && kw < -0.5 ? 'power in' : 'power'}>
             <strong>{kw === null ? '–' : num(Math.abs(kw), Math.abs(kw) < 10 ? 1 : 0)} kW</strong>
             <span>{flow}</span>
           </p>
@@ -54,9 +57,12 @@ export function Live({ elm }: { elm: Elm }) {
         <dl>
           <Row name="Energieinhalt" value={v.I4_HVBAT_E_STORED} unit="kWh" />
           <Row name="Kapazität" value={v.I4_HVBAT_E_CAP} unit="kWh" />
+          {v.I4_SOH_AVG != null && <Row name="Akkugesundheit" value={v.I4_SOH_AVG} unit="%" />}
           <Row name="Temperatur" value={v.I4_HVBAT_T} unit="°C" />
-          <Row name="Spannung" value={volts} unit="V" digits={0} />
-          <Row name="Unterschied der Zellen" value={low != null && high != null ? (high - low) * 1000 : null} unit="mV" digits={0} />
+          {temps && <div className="row"><dt>Kälteste bis wärmste Zelle</dt><dd>{temps}</dd></div>}
+          {cells && <div className="row"><dt>Zellspannungen</dt><dd>{cells}</dd></div>}
+          <Row name="Spannung" value={v.I4_HVBAT_V} unit="V" digits={0} />
+          <Row name="Strom" value={v.I4_HVBAT_CURRENT} unit="A" digits={0} />
         </dl>
       </section>
       <section>
@@ -67,7 +73,6 @@ export function Live({ elm }: { elm: Elm }) {
           <Row name="Kilometerstand" value={v.I4_ODO1} unit="km" digits={0} />
         </dl>
       </section>
-      <p className="hint">Ob „aus dem Akku“ und „in den Akku“ richtig herum sind, ist am Auto noch zu prüfen.</p>
     </main>
   );
 }

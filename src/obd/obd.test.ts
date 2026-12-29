@@ -33,6 +33,8 @@ describe('Decoder gegen echte Antworten eines i4 von 2023', () => {
     const r = parseReadResponse(c.response, c.ecu, c.did);
     if (r.kind !== 'data') throw new Error(r.kind);
     const got = decodeCommand(command(c.ecu, c.did), r.data);
+    // Hier läuft der 16-Bit-Wert aus OBDb über, siehe catalog.ts.
+    if (c.response[1] === '607F1217378FFFFFFFF') return expect(got.I4_HVBAT_CURRENT).toBeCloseTo(359.76, 3);
     for (const [id, want] of Object.entries(c.expected)) expect(got[id], id).toBeCloseTo(want as number, 3);
   });
 });
@@ -194,5 +196,13 @@ describe('Bluetooth', () => {
       }
     }
     expect(got).toEqual([1, 2]);
+  });
+});
+
+describe('Stromrichtung, Rohdaten eines i4 von 2024', () => {
+  it.each([['607F12168CAFFFFFFFF', '0000', -268.26], ['607F121F8B8FFFFFFFF', 'FFFF', 18.64]])('%s', (rest, high, want) => {
+    const r = parseReadResponse([`607F1100762E561${high}`, rest as string], '07', 'E561');
+    if (r.kind !== 'data') throw new Error(r.kind);
+    expect(decodeCommand(command('07', 'E561'), r.data).I4_HVBAT_CURRENT).toBeCloseTo(want as number);
   });
 });

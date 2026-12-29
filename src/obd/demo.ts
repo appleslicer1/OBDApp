@@ -17,13 +17,13 @@ function scenario(t: number): Record<string, number> {
   const wave = Math.sin(t / 7);
   const soc = 68 - t / 240;
   const cap = 72.4;
-  const current = -75 - 110 * Math.sin(t / 7 + 0.9);
+  const current = 75 + 110 * Math.sin(t / 7 + 0.9);
   return {
     I4_HVBAT_SOC: soc, I4_HVBAT_C_SOC_MIN: soc - 0.4, I4_HVBAT_C_SOC_MAX: soc + 0.3,
-    I4_HVBAT_V: 392 + current * 0.04, I4_HVBAT_CURRENT: current,
+    I4_HVBAT_V: 392 - current * 0.04, I4_HVBAT_CURRENT: current,
     I4_HVBAT_E_STORED: (cap * soc) / 100, I4_HVBAT_E_CAP: cap,
     I4_HVBAT_CT_MIN: 23.5, I4_HVBAT_CT_MAX: 26.1, I4_HVBAT_T: 24.8,
-    I4_HVBAT_CELL_V_MIN: 3.861, I4_HVBAT_CELL_V_MAX: 3.874,
+    I4_SOH_MIN: 95.1, I4_SOH_AVG: 95.8, I4_SOH_MAX: 96.4, I4_CELL_V_MIN: 3.861, I4_CELL_V_MAX: 3.874,
     I4_VSS: 74 + 28 * wave, I4_AAT: 6.5, I4_ODO1: 24817, I4_ODO2: 24817,
   };
 }

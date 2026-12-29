@@ -8,8 +8,13 @@ import { Elm } from '../obd/elm';
 import type { Transport } from '../obd/transport';
 import { Diagnose, type Results } from './Diagnose';
 import { Live } from './Live';
+import { Charging } from './Charging';
+import { Tyres } from './Tyres';
+import { useLive, type Tab } from './useLive';
 
 const canUseBluetooth = Capacitor.isNativePlatform() || 'bluetooth' in navigator;
+
+const TABS: Record<Tab, string> = { live: 'Live', laden: 'Laden', reifen: 'Reifen', diagnose: 'Diagnose' };
 
 interface Session { elm: Elm; transport: Transport; demo: boolean }
 
@@ -28,7 +33,8 @@ export function App() {
   const [error, setError] = useState('');
   const [log, setLog] = useState('');
   const [copied, setCopied] = useState(false);
-  const [tab, setTab] = useState<'live' | 'diagnose'>('live');
+  const [tab, setTab] = useState<Tab>('live');
+  const live = useLive(session?.elm ?? null, tab, session?.demo ?? false);
   const [results, setResults] = useState<Results>({});
 
   async function start(demo: boolean) {
@@ -45,7 +51,7 @@ export function App() {
         setError('Die Verbindung zum Dongle ist abgerissen. Verbinde dich erneut.');
       });
       setResults({});
-      setTab(demo ? 'live' : 'diagnose');
+      setTab('live');
       setSession({ elm, transport, demo });
     } catch (e) {
       setError(explain(e));
@@ -109,12 +115,19 @@ export function App() {
         <span>{session.demo ? 'Demo mit erfundenen Werten' : `Verbunden mit ${session.transport.label}`}</span>
         <button onClick={stop}>{session.demo ? 'Demo beenden' : 'Trennen'}</button>
       </header>
-      {tab === 'live'
-        ? <Live elm={session.elm} />
-        : <Diagnose elm={session.elm} source={session.demo ? 'demo' : 'auto'} log={session.transport.log} results={results} onResults={setResults} />}
+      {!live.fresh && tab !== 'diagnose' && (
+        <p className="notice stale" role="status">Seit einigen Sekunden kommen keine neuen Werte. Ist das Auto noch an?</p>
+      )}
+      {tab === 'live' && <Live values={live.values} />}
+      {tab === 'laden' && <Charging values={live.values} session={live.charge} demo={session.demo} />}
+      {tab === 'reifen' && <Tyres values={live.values} />}
+      {tab === 'diagnose' && (
+        <Diagnose elm={session.elm} source={session.demo ? 'demo' : 'auto'} log={session.transport.log} results={results} onResults={setResults} />
+      )}
       <nav aria-label="Ansichten">
-        <button aria-current={tab === 'live' ? 'page' : undefined} onClick={() => setTab('live')}>Live</button>
-        <button aria-current={tab === 'diagnose' ? 'page' : undefined} onClick={() => setTab('diagnose')}>Diagnose</button>
+        {(Object.keys(TABS) as Tab[]).map((t) => (
+          <button key={t} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>{TABS[t]}</button>
+        ))}
       </nav>
     </>
   );

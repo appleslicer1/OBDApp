@@ -65,6 +65,8 @@ const LABELS: Record<string, string> = {
   I4_HVAC_OFF: 'Klimaanlage aus',
   I4_HVAC_AUC: 'Automatische Umluft',
   I4_HVAC_RECIRC: 'Umluft',
+  I4_SOH_MIN: 'Akkugesundheit, min.', I4_SOH_AVG: 'Akkugesundheit', I4_SOH_MAX: 'Akkugesundheit, max.',
+  I4_CELL_V_MIN: 'Niedrigste Zellspannung', I4_CELL_V_MAX: 'Höchste Zellspannung',
   I4_RBC_DIST: 'Strecke seit Reset', I4_CABIN_T: 'Innenraumtemperatur', I4_IHX_AAT: 'Außentemperatur, Klima',
 };
 
