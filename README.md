@@ -19,7 +19,17 @@ npm run dev
 npm test
 ```
 
-## Auf dem iPhone installieren
+## Installieren mit AltStore Classic oder SideStore
+
+Diese Quelle hinzufügen. Sie zeigt immer auf den neuesten Build:
+
+```
+https://github.com/appleslicer1/OBDApp/releases/latest/download/altstore.json
+```
+
+Die IPA liegt auch einzeln unter [Releases](https://github.com/appleslicer1/OBDApp/releases/latest). Mit AltStore PAL funktioniert die Quelle nicht, weil die App nicht von Apple notarisiert ist.
+
+## Mit Xcode installieren
 
 Benötigt einen Mac mit Xcode.
 
