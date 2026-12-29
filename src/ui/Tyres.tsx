@@ -11,7 +11,7 @@ function Tyre({ v, id, name, side }: { v: Values; id: string; name: string; side
   return (
     <p className={`tyre ${side}`}>
       <span>{name}</span>
-      <b>{bar == null ? '–' : num(bar, 1)} bar</b>
+      <b>{bar == null ? '–' : num(bar, 1)}<small> bar</small></b>
       {diff !== null && (
         <span className={diff <= -LOW_BAR ? 'low' : ''}>
           {Math.abs(diff) < 0.05 ? 'passt zum Soll' : `${num(Math.abs(diff), 1)} ${diff < 0 ? 'unter' : 'über'} Soll`}
@@ -27,6 +27,7 @@ export function Tyres({ values }: { values: Values }) {
   const known = WHEELS.some(([id]) => values[`I4_TP_${id}`] != null);
   return (
     <main>
+      <section className="stage">
       <h1>Reifen</h1>
       {!known && <p>Lese Reifendruck … Nach längerem Stehen melden sich die Sensoren oft erst beim Fahren.</p>}
       <div className="tyres">
@@ -39,6 +40,7 @@ export function Tyres({ values }: { values: Values }) {
         </svg>
         {b}{c}{d}
       </div>
+      </section>
       <p className="hint">Soll ist der Wert, den das Auto meldet. Warme Reifen haben mehr Druck als kalte. Zum Nachfüllen gilt der Aufkleber im Türrahmen.</p>
     </main>
   );

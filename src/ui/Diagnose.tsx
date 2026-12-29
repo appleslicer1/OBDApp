@@ -86,9 +86,13 @@ export function Diagnose({ elm, source, log, results, onResults, faults, onFault
 
   return (
     <main>
+      <section className="stage">
+        <h1>Diagnose</h1>
+        <p className="sub">Beide Prüfungen lesen nur. Sie löschen und verändern nichts am Auto.</p>
+      </section>
       <Faults elm={elm} results={faults} onResults={onFaults} disabled={running} onRunning={setScanning} />
-      <h1>Welche Werte liefert dein i4?</h1>
-      <p>Der Test fragt {COMMANDS.length} Datenblöcke nacheinander ab. Er liest nur und verändert nichts am Auto.</p>
+      <h2>Messwerte testen</h2>
+      <p>Fragt {COMMANDS.length} Datenblöcke ab und zeigt, welche Werte dein i4 liefert.</p>
       {!elm.longReplies && (
         <p className="notice">Der Dongle liefert bisher nur kurze Antworten vollständig. Starte den Test trotzdem und kopiere den Bericht, er zeigt, woran es liegt.</p>
       )}
@@ -98,7 +102,7 @@ export function Diagnose({ elm, source, log, results, onResults, faults, onFault
           : <button className="primary" disabled={scanning} onClick={run}>{done ? 'Test wiederholen' : 'Test starten'}</button>}
         {!running && !scanning && (done > 0 || Object.keys(faults).length > 0) && <button onClick={copy}>Bericht kopieren</button>}
       </div>
-      <p role="status">{message}</p>
+      <p className="status" role="status">{message}</p>
       {(running || done > 0) && (
         <>
           <progress max={COMMANDS.length} value={done} aria-label="Fortschritt" />
@@ -109,7 +113,7 @@ export function Diagnose({ elm, source, log, results, onResults, faults, onFault
         const items = COMMANDS.filter((c) => c.ecu === ecu && results[keyOf(c)]);
         return items.length > 0 && (
           <section key={ecu}>
-            <h2>{name}</h2>
+            <h3>{name}</h3>
             {items.map((c) => <Entry key={keyOf(c)} cmd={c} result={results[keyOf(c)]} />)}
           </section>
         );

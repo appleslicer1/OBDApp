@@ -80,8 +80,8 @@ export function Faults({ elm, results, onResults, disabled, onRunning }: Props) 
 
   return (
     <section className="faults">
-      <h1>Fehlerspeicher</h1>
-      <p>Zeigt, welche Fehler die Steuergeräte gespeichert haben. Die App liest nur und löscht nichts.</p>
+      <h2>Fehlerspeicher</h2>
+      <p>Zeigt, welche Fehler die Steuergeräte gespeichert haben.</p>
       <div className="actions">
         {progress
           ? <button onClick={() => { active.current = false; }}>Lesen abbrechen</button>
@@ -112,7 +112,7 @@ export function Faults({ elm, results, onResults, disabled, onRunning }: Props) 
       )}
       {withFaults.map(({ ecu, faults }) => (
         <div key={ecu}>
-          <h2>{ecuName(ecu)}</h2>
+          <h3>{ecuName(ecu)}</h3>
           {faults.map((f) => (
             <div className="row fault" key={f.code}>
               <b>{f.code}</b>

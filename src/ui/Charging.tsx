@@ -3,11 +3,11 @@ import { useState } from 'react';
 import type { Values } from '../obd/decode';
 import { chargeId, isCharging, power, toTable, type ChargeSession, type Sample } from './charge';
 import { num } from './labels';
-import { Row } from './Live';
+import { DeleteButton, Figures, Row } from './parts';
 
 const W = 360;
 const H = 210;
-const M = { l: 32, r: 10, t: 12, b: 34 };
+const M = { l: 32, r: 10, t: 24, b: 34 };
 
 function Curve({ samples }: { samples: Sample[] }) {
   const [picked, setPicked] = useState<number | null>(null);
@@ -49,6 +49,7 @@ function Curve({ samples }: { samples: Sample[] }) {
             <text x={M.l - 6} y={y(t) + 4} textAnchor="end">{t}</text>
           </g>
         ))}
+        <text x={M.l - 6} y={11} textAnchor="end">kW</text>
         {socs.map((t) => <text key={t} x={x(t)} y={H - M.b + 16} textAnchor="middle">{t}</text>)}
         <text x={(M.l + W - M.r) / 2} y={H - 3} textAnchor="middle">Ladestand in %</text>
         <polyline className="curve" points={samples.map((p) => `${x(p.soc).toFixed(1)},${y(p.kw).toFixed(1)}`).join(' ')} />
@@ -76,11 +77,11 @@ const range = (s: Sample[], get: (p: Sample) => number | null | undefined) => {
 };
 
 interface Props {
-  values: Values; charges: ChargeSession[]; saved: boolean; demo: boolean; connected: boolean;
+  values: Values; charges: ChargeSession[]; saved: boolean; connected: boolean;
   onNote: (id: number, note: string) => void; onDelete: (id: number) => void;
 }
 
-export function Charging({ values, charges, saved, demo, connected, onNote, onDelete }: Props) {
+export function Charging({ values, charges, saved, connected, onNote, onDelete }: Props) {
   const [selected, setSelected] = useState<number | null>(null);
   const [message, setMessage] = useState('');
   const [confirming, setConfirming] = useState(false);
@@ -104,43 +105,35 @@ export function Charging({ values, charges, saved, demo, connected, onNote, onDe
 
   return (
     <main>
-      {charging && kw !== null ? (
-        <>
-          <h1>Lädt</h1>
-          <p className="charge-now">{num(-kw, -kw < 20 ? 1 : 0)}<small>kW</small></p>
-          {values.I4_HVBAT_T != null && <p>Akku {num(values.I4_HVBAT_T, 1)} °C</p>}
-        </>
-      ) : <h1>{connected ? 'Lädt gerade nicht' : 'Ladungen'}</h1>}
-      {!saved && <p className="notice" role="alert">Die Ladung lässt sich nicht speichern. Kopiere sie, bevor du die App schließt, und lösche alte Ladungen.</p>}
-      {!session ? (
-        <p>Verbinde dich beim Laden mit dem Auto und lass die App offen. Dann zeichnet sie hier die Ladekurve auf.</p>
-      ) : (
-        <>
-          <h2>{demo ? 'Ladekurve mit erfundenen Werten' : 'Ladekurve in kW'}</h2>
-          <label className="field">
-            Ladung
-            <select value={chargeId(session)} onChange={(e) => choose(Number(e.target.value))}>
+      <section className="stage">
+        <h1>{connected || !session ? 'Laden' : 'Ladungen'}</h1>
+        {connected && (charging && kw !== null ? (
+          <p className="big charging">{num(-kw, -kw < 20 ? 1 : 0)}<small>kW</small></p>
+        ) : <p className="sub">Das Auto lädt gerade nicht.</p>)}
+        {!session ? (
+          <p>Verbinde dich beim Laden mit dem Auto und lass die App offen. Dann zeichnet sie hier die Ladekurve auf.</p>
+        ) : (
+          <>
+            <select aria-label="Ladung" value={chargeId(session)} onChange={(e) => choose(Number(e.target.value))}>
               {charges.map((c) => <option key={chargeId(c)} value={chargeId(c)}>{day(chargeId(c))}{c.note && `, ${c.note}`}</option>)}
             </select>
-          </label>
-          <Curve key={chargeId(session)} samples={s} />
+            <Curve key={chargeId(session)} samples={s} />
+            <Figures items={[
+              ['Geladen', session.kwh === null ? null : num(session.kwh, 1), 'kWh'],
+              ['Spitze', num(Math.max(...s.map((p) => p.kw)), 0), 'kW'],
+              ['Dauer', num((s.at(-1)!.t - s[0].t) / 60_000, 0), 'Min.'],
+            ]} />
+          </>
+        )}
+      </section>
+      {!saved && <p className="notice" role="alert">Die Ladung lässt sich nicht speichern. Kopiere sie, bevor du die App schließt, und lösche alte Ladungen.</p>}
+      {session && (
+        <>
+          <h2>Details</h2>
           <dl>
-            <Row name="Geladen" value={session.kwh} unit="kWh" />
-            <div className="row"><dt>Ladestand</dt><dd>{range(s, (p) => p.soc)} %</dd></div>
-            {temps && <div className="row"><dt>Akkutemperatur</dt><dd>{temps} °C</dd></div>}
-            <Row name="Aufgezeichnet" value={(s.at(-1)!.t - s[0].t) / 60_000} unit="Minuten" digits={0} />
-            <Row name="Höchste Leistung" value={Math.max(...s.map((p) => p.kw))} unit="kW" digits={0} />
+            <Row name="Ladestand">{range(s, (p) => p.soc)} %</Row>
+            {temps && <Row name="Akkutemperatur">{temps} °C</Row>}
           </dl>
-          <label className="field">
-            Notiz
-            <input value={session.note ?? ''} maxLength={80} placeholder="Säule und Leistung, z. B. 300 kW"
-              onChange={(e) => onNote(chargeId(session), e.target.value)} />
-          </label>
-          <div className="actions">
-            <button className="primary" onClick={() => copy([session])}>Ladung kopieren</button>
-            {charges.length > 1 && <button onClick={() => copy(charges)}>Alle {charges.length} kopieren</button>}
-          </div>
-          {message && <p role="status">{message}</p>}
           <details>
             <summary>Werte als Tabelle</summary>
             <table>
@@ -154,12 +147,18 @@ export function Charging({ values, charges, saved, demo, connected, onNote, onDe
               </tbody>
             </table>
           </details>
-          {confirming ? (
-            <div className="actions">
-              <button onClick={() => { onDelete(chargeId(session)); choose(null); }}>Endgültig löschen</button>
-              <button className="quiet" onClick={() => setConfirming(false)}>Behalten</button>
-            </div>
-          ) : <button className="quiet" onClick={() => setConfirming(true)}>Diese Ladung löschen</button>}
+          <label className="field">
+            Notiz
+            <input value={session.note ?? ''} maxLength={80} placeholder="Säule und Leistung, z. B. 300 kW"
+              onChange={(e) => onNote(chargeId(session), e.target.value)} />
+          </label>
+          <div className={`actions ${charges.length > 1 ? 'pair' : ''}`}>
+            <button onClick={() => copy([session])}>Ladung kopieren</button>
+            {charges.length > 1 && <button onClick={() => copy(charges)}>Alle {charges.length} kopieren</button>}
+          </div>
+          <p className="status" role="status">{message}</p>
+          <DeleteButton label="Diese Ladung löschen" confirming={confirming} onAsk={() => setConfirming(true)}
+            onKeep={() => setConfirming(false)} onDelete={() => { onDelete(chargeId(session)); choose(null); }} />
         </>
       )}
     </main>

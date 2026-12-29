@@ -10,7 +10,8 @@ import type { Transport } from '../obd/transport';
 import { Diagnose, type Results } from './Diagnose';
 import { canReconnect, forgetWebDevice } from '../obd/webble';
 import type { FaultResults } from './Faults';
-import { Live } from './Live';
+import { Car, Live } from './Live';
+import { TabBar } from './parts';
 import { Charging } from './Charging';
 import { Tyres } from './Tyres';
 import { Trips } from './Trips';
@@ -98,7 +99,7 @@ export function App() {
       onGps={trips.setGps} onDelete={trips.remove} />
   );
   const chargeView = (
-    <Charging values={live.values} charges={live.charges} saved={live.saved} demo={session?.demo ?? false} connected={session !== null}
+    <Charging values={live.values} charges={live.charges} saved={live.saved} connected={session !== null}
       onNote={live.setNote} onDelete={live.remove} />
   );
 
@@ -110,11 +111,7 @@ export function App() {
           <button onClick={() => setBrowse(false)}>Zur Startseite</button>
         </header>
         {tab === 'laden' ? chargeView : tripView}
-        <nav aria-label="Ansichten">
-          {(['fahrten', 'laden'] as const).map((t) => (
-            <button key={t} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>{TABS[t]}</button>
-          ))}
-        </nav>
+        <TabBar tabs={['fahrten', 'laden']} names={TABS} current={tab} onChange={setTab} />
       </>
     );
   }
@@ -123,7 +120,10 @@ export function App() {
     const direct = saved && (Capacitor.isNativePlatform() || canReconnect());
     return (
       <main className="start">
-        <h1>Dein i4,<br />ausgelesen</h1>
+        <section className="stage">
+          <Car soc={null} flow={null} still />
+          <h1>Dein i4, ausgelesen</h1>
+        </section>
         {canUseBluetooth ? (
           <>
             <ol>
@@ -135,7 +135,6 @@ export function App() {
               {busy ? 'Verbinde …' : saved ? `Mit ${saved.name} verbinden` : 'Mit Dongle verbinden'}
             </button>
             {saved && !direct && <p className="hint">Dein Dongle ist gespeichert, dieser Browser verlangt die Auswahl aber nach jedem Neuladen.</p>}
-            {saved && <button className="quiet" disabled={busy} onClick={forget}>Gespeicherten Dongle löschen</button>}
           </>
         ) : (
           <p>Dieser Browser kann nicht mit dem Dongle sprechen. Nutze dafür die iPhone-App. Die Demo läuft auch hier.</p>
@@ -144,6 +143,7 @@ export function App() {
           <button disabled={busy} onClick={() => { setTab(trips.trips.length ? 'fahrten' : 'laden'); setBrowse(true); }}>Fahrten und Ladungen ansehen</button>
         )}
         <button disabled={busy} onClick={() => start(true)}>Demo ansehen</button>
+        {canUseBluetooth && saved && <button className="quiet danger" disabled={busy} onClick={forget}>Gespeicherten Dongle löschen</button>}
         {error && <p className="notice" role="alert">{error}</p>}
         {log && (
           <>
@@ -179,11 +179,7 @@ export function App() {
         <Diagnose elm={session.elm} source={session.demo ? 'demo' : 'auto'} log={session.transport.log} results={results} onResults={setResults}
           faults={faults} onFaults={setFaults} />
       )}
-      <nav aria-label="Ansichten">
-        {(Object.keys(TABS) as Tab[]).map((t) => (
-          <button key={t} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>{TABS[t]}</button>
-        ))}
-      </nav>
+      <TabBar tabs={Object.keys(TABS) as Tab[]} names={TABS} current={tab} onChange={setTab} />
     </>
   );
 }
