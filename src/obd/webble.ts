@@ -12,13 +12,16 @@ interface Characteristic extends EventTarget {
 }
 interface Service { uuid: string; getCharacteristics(): Promise<Characteristic[]> }
 interface Server { connect(): Promise<Server>; disconnect(): void; getPrimaryServices(): Promise<Service[]> }
-interface Device extends EventTarget { id: string; name?: string; gatt: Server; forget?(): Promise<void> }
+interface Device extends EventTarget { id: string; name?: string; gatt: Server; forget?(): Promise<void>; watchAdvertisements?(o?: { signal: AbortSignal }): Promise<void> }
 interface Bluetooth {
   requestDevice(o: { acceptAllDevices: true; optionalServices: string[] }): Promise<Device>;
   getDevices?(): Promise<Device[]>;
 }
 
 const CONNECT_MS = 12_000;
+/** Kürzer, weil danach noch weitere Wege offen sind. */
+const DIRECT_MS = 5_000;
+const WATCH_MS = 4_000;
 /** Bleibt bis zum Neuladen der Seite nutzbar, auch wenn der Browser getDevices nicht kennt. */
 let lastDevice: Device | null = null;
 /** Schlug die direkte Verbindung fehl, kommt beim nächsten Versuch die Auswahl. */
@@ -81,14 +84,56 @@ async function findDevice(
   return { device: await bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: services }), chosen: true };
 }
 
+// Nicht jeder Browser wirft echte Error-Objekte.
+const reason = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : String(e));
+
+/** Wartet, bis der Browser das Gerät wieder sieht. Ohne das scheitert die Verbindung nach dem Neuladen mancherorts. */
+async function waitForSignal(device: Device, log: (line: string) => void): Promise<void> {
+  if (typeof device.watchAdvertisements !== 'function') {
+    log('Browser kennt watchAdvertisements nicht');
+    return;
+  }
+  const stop = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let seen = () => {};
+  try {
+    const signal = new Promise<string>((resolve) => {
+      seen = () => resolve('Dongle gesehen');
+      timer = setTimeout(() => resolve('Dongle nicht gesehen'), WATCH_MS);
+    });
+    device.addEventListener('advertisementreceived', seen);
+    device.watchAdvertisements({ signal: stop.signal }).catch((e) => log(`watchAdvertisements: ${reason(e)}`));
+    log(await signal);
+  } catch (e) {
+    log(`watchAdvertisements: ${reason(e)}`);
+  } finally {
+    clearTimeout(timer);
+    device.removeEventListener('advertisementreceived', seen);
+    stop.abort();
+  }
+}
+
+/** Ohne Auswahl verbinden: erst sofort, dann noch einmal, nachdem der Dongle zu sehen war. */
+async function connectKnown(device: Device, log: (line: string) => void): Promise<Server | null> {
+  for (const again of [false, true]) {
+    if (again) await waitForSignal(device, log);
+    try {
+      return await connect(device, DIRECT_MS);
+    } catch (e) {
+      log(`Direkt verbinden: ${reason(e)}`);
+    }
+  }
+  return null;
+}
+
 /** Der Browser wartet sonst unbegrenzt auf ein Gerät, das nicht in Reichweite ist. */
-async function connect(device: Device): Promise<Server> {
+async function connect(device: Device, ms = CONNECT_MS): Promise<Server> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
       device.gatt.disconnect();
       reject(new Error('Der Dongle ist nicht erreichbar. Steckt er im Auto, und ist keine andere OBD-App offen?'));
-    }, CONNECT_MS);
+    }, ms);
   });
   try {
     return await Promise.race([device.gatt.connect(), late]);
@@ -106,16 +151,22 @@ export async function openWebLink(
 ): Promise<BleLink> {
   const bluetooth = webBluetooth();
   if (!bluetooth) throw new Error('Dieser Browser kann kein Bluetooth.');
-  const { device, chosen } = await findDevice(bluetooth, services, saved, log);
-  let server: Server;
-  try {
-    server = await connect(device);
-  } catch (e) {
-    log(`Verbinden: ${(e as Error).message}`);
-    if (chosen) throw e;
+  const target = await findDevice(bluetooth, services, saved, log);
+  let device = target.device;
+  let server = target.chosen ? await connect(device) : await connectKnown(device, log);
+  if (!server) {
     lastDevice = null;
     useChooser = true;
-    throw new Error('Der gespeicherte Dongle ist nicht erreichbar. Tippe noch einmal auf Verbinden, dann kannst du ihn neu auswählen.');
+    log('Auswahl öffnen');
+    try {
+      device = await bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: services });
+    } catch (e) {
+      // Manche Browser erlauben die Auswahl nur direkt nach einem Tippen.
+      log(`Auswahl: ${reason(e)}`);
+      throw new Error('Der gespeicherte Dongle ist nicht erreichbar. Tippe noch einmal auf Verbinden, dann kannst du ihn neu auswählen.');
+    }
+    server = await connect(device);
+    log('Über die Auswahl verbunden');
   }
   lastDevice = device;
   useChooser = false;

@@ -295,23 +295,40 @@ describe('Gespeicherter Dongle', () => {
     expect(ask).toHaveBeenCalledTimes(1);
     expect(log).toContain('getDevices: keine Antwort');
   });
-  it('öffnet nach einem Fehlschlag beim nächsten Versuch die Auswahl', async () => {
+  it('verbindet direkt, sobald der Browser den Dongle wieder sieht', async () => {
+    const d = device('a1');
+    let seen = false;
+    const connect = d.gatt.connect;
+    d.gatt.connect = async () => { if (!seen) throw new Error('unbekannt'); return connect(); };
+    Object.assign(d, { watchAdvertisements: async () => { seen = true; d.dispatchEvent(new Event('advertisementreceived')); } });
+    const ask = browser({ getDevices: async () => [d] });
+    const log: string[] = [];
+    await openWebLink([], saved, () => {}, (l) => log.push(l));
+    expect(ask).not.toHaveBeenCalled();
+    expect(log).toContain('Dongle gesehen');
+  });
+  it('öffnet sonst gleich die Auswahl', async () => {
     const d = device('a1');
     d.gatt.connect = async () => { throw new Error('kaputt'); };
     const ask = browser({ getDevices: async () => [d] });
-    await expect(openWebLink([], saved, () => {})).rejects.toThrow(/noch einmal/);
-    await openWebLink([], saved, () => {});
+    const log: string[] = [];
+    await openWebLink([], saved, () => {}, (l) => log.push(l));
     expect(ask).toHaveBeenCalledTimes(1);
+    expect(log).toContain('Direkt verbinden: Error: kaputt');
   });
-  it('gibt auf, wenn der Dongle nicht erreichbar ist', async () => {
+  it('bittet um ein weiteres Tippen, wenn der Browser die Auswahl verweigert', async () => {
     vi.useFakeTimers();
     const d = device('a1');
     d.gatt.connect = () => new Promise(() => {});
-    browser({ getDevices: async () => [d] });
-    const result = expect(openWebLink([], saved, () => {})).rejects.toThrow(/nicht erreichbar/);
-    await vi.advanceTimersByTimeAsync(13_000);
+    Object.assign(d, { watchAdvertisements: () => new Promise(() => {}) });
+    const ask = browser({ getDevices: async () => [d] });
+    ask.mockRejectedValueOnce('kein Tippen');
+    const result = expect(openWebLink([], saved, () => {})).rejects.toThrow(/noch einmal/);
+    await vi.advanceTimersByTimeAsync(15_000);
     await result;
     vi.useRealTimers();
+    await openWebLink([], saved, () => {});
+    expect(ask).toHaveBeenCalledTimes(2);
   });
   it('übersteht kaputte und gesperrte Speicher', () => {
     vi.stubGlobal('localStorage', { getItem: () => '{kaputt', setItem: () => { throw new Error('voll'); } });
