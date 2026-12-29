@@ -89,8 +89,8 @@ async function openNativeLink(saved: SavedDevice | null, onLost: () => void): Pr
   }
 }
 
-const openLink = (saved: SavedDevice | null, onLost: () => void) =>
-  Capacitor.isNativePlatform() ? openNativeLink(saved, onLost) : openWebLink(SERVICES, saved, onLost);
+const openLink = (saved: SavedDevice | null, onLost: () => void, log: (line: string) => void) =>
+  Capacitor.isNativePlatform() ? openNativeLink(saved, onLost) : openWebLink(SERVICES, saved, onLost, log);
 
 const visible = (s: string) => JSON.stringify(s).slice(1, -1);
 const id = (uuid: string) => uuid.toLowerCase().replace(/^0000(....)-0000-1000-8000-00805f9b34fb$/, '$1');
@@ -113,7 +113,7 @@ export class BleTransport implements Transport {
     const link = await this.open_(loadDevice(), () => {
       this.note('Verbindung getrennt');
       onLost();
-    });
+    }, (line) => this.note(line));
     this.link = link;
     this.label = link.name;
     this.note(`Verbunden mit ${link.name}`);

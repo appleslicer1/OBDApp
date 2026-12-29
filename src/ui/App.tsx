@@ -8,7 +8,7 @@ import { Elm } from '../obd/elm';
 import { clearDevice, loadDevice } from '../obd/saved';
 import type { Transport } from '../obd/transport';
 import { Diagnose, type Results } from './Diagnose';
-import { forgetWebDevice } from '../obd/webble';
+import { canReconnect, forgetWebDevice } from '../obd/webble';
 import type { FaultResults } from './Faults';
 import { Live } from './Live';
 import { Charging } from './Charging';
@@ -88,6 +88,7 @@ export function App() {
   }
 
   if (!session) {
+    const direct = saved && (Capacitor.isNativePlatform() || canReconnect());
     return (
       <main className="start">
         <h1>Dein i4,<br />ausgelesen</h1>
@@ -96,11 +97,12 @@ export function App() {
             <ol>
               <li>Dongle in die OBD-Buchse im Fahrerfußraum stecken</li>
               <li>Fahrbereitschaft einschalten</li>
-              <li>{saved ? 'Verbinden' : 'Verbinden und „IOS-Vlink“ auswählen'}</li>
+              <li>{direct ? 'Verbinden' : `Verbinden und „${saved?.name ?? 'IOS-Vlink'}“ auswählen`}</li>
             </ol>
             <button className="primary" disabled={busy} onClick={() => start(false)}>
               {busy ? 'Verbinde …' : saved ? `Mit ${saved.name} verbinden` : 'Mit Dongle verbinden'}
             </button>
+            {saved && !direct && <p className="hint">Dein Dongle ist gespeichert, dieser Browser verlangt die Auswahl aber nach jedem Neuladen.</p>}
             {saved && <button className="quiet" disabled={busy} onClick={forget}>Gespeicherten Dongle löschen</button>}
           </>
         ) : (

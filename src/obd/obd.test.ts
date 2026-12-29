@@ -9,7 +9,7 @@ import { Elm, VARIANTS } from './elm';
 import { parseReadResponse } from './isotp';
 import type { Transport } from './transport';
 import { loadDevice, saveDevice } from './saved';
-import { forgetWebDevice, openWebLink } from './webble';
+import { canReconnect, forgetWebDevice, openWebLink } from './webble';
 
 /** Spielt einen Adapter nach; null als Antwort heißt: er schweigt. */
 class Fake implements Transport {
@@ -266,15 +266,42 @@ describe('Gespeicherter Dongle', () => {
     expect((await openWebLink([], saved, () => {})).id).toBe('a1');
     expect(ask).not.toHaveBeenCalled();
   });
-  it('fragt sonst einmal nach dem Namen und merkt sich das Gerät bis zum Neuladen', async () => {
+  it('fragt sonst einmal und merkt sich das Gerät bis zum Neuladen', async () => {
     const ask = browser({});
     await (await openWebLink([], saved, () => {})).close();
     await openWebLink([], saved, () => {});
     expect(ask).toHaveBeenCalledTimes(1);
-    expect(ask.mock.calls[0][0]).toMatchObject({ filters: [{ name: 'IOS-Vlink' }] });
+    expect(ask.mock.calls[0][0]).toMatchObject({ acceptAllDevices: true });
+    expect(canReconnect()).toBe(true);
     await forgetWebDevice();
+    expect(canReconnect()).toBe(false);
     await openWebLink([], null, () => {});
     expect(ask.mock.calls[1][0]).toMatchObject({ acceptAllDevices: true });
+  });
+  it('erkennt das Gerät am Namen, wenn der Browser neue Kennungen vergibt', async () => {
+    const ask = browser({ getDevices: async () => [device('neu')] });
+    expect((await openWebLink([], saved, () => {})).id).toBe('neu');
+    expect(ask).not.toHaveBeenCalled();
+  });
+  it('fragt bei mehreren gleichnamigen Geräten nach', async () => {
+    const ask = browser({ getDevices: async () => [device('x'), device('y')] });
+    await openWebLink([], saved, () => {});
+    expect(ask).toHaveBeenCalledTimes(1);
+  });
+  it('wartet nicht ewig auf getDevices und schreibt das ins Protokoll', async () => {
+    const ask = browser({ getDevices: () => new Promise(() => {}) });
+    const log: string[] = [];
+    await openWebLink([], saved, () => {}, (l) => log.push(l));
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(log).toContain('getDevices: keine Antwort');
+  });
+  it('öffnet nach einem Fehlschlag beim nächsten Versuch die Auswahl', async () => {
+    const d = device('a1');
+    d.gatt.connect = async () => { throw new Error('kaputt'); };
+    const ask = browser({ getDevices: async () => [d] });
+    await expect(openWebLink([], saved, () => {})).rejects.toThrow(/noch einmal/);
+    await openWebLink([], saved, () => {});
+    expect(ask).toHaveBeenCalledTimes(1);
   });
   it('gibt auf, wenn der Dongle nicht erreichbar ist', async () => {
     vi.useFakeTimers();
