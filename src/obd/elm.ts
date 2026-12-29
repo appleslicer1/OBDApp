@@ -164,7 +164,7 @@ export class Elm {
     if (this.lost) throw new Error('Verbindung getrennt');
     if (reply === null) {
       this.stale = true;
-      throw new Error('Der Dongle antwortet nicht.');
+      throw new Error(`Der Dongle antwortet nicht auf ${cmd}.`);
     }
     return reply.split(/[\r\n]+/).map((l) => l.trim()).filter(Boolean);
   }

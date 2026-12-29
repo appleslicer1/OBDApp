@@ -97,7 +97,9 @@ progress { width: 100%; height: 10px; accent-color: var(--blue); }
 .entry .state { color: var(--soft); font-size: .9rem; text-align: right; }
 .entry > :not(summary) { margin-left: 1.4rem; }
 .entry > p { font-size: .9rem; color: var(--soft); margin-top: .5rem; }
-.entry pre { overflow-x: auto; font-size: .8rem; background: var(--panel); padding: .6rem; border-radius: 6px; }
+.log summary { min-height: 44px; cursor: pointer; }
+.log pre { max-height: 50vh; overflow-y: auto; user-select: text; -webkit-user-select: text; }
+.log pre, .entry pre { overflow-x: auto; font-size: .8rem; background: var(--panel); padding: .6rem; border-radius: 6px; }
 .dot { flex: none; width: .75rem; height: .75rem; border-radius: 50%; border: 2px solid var(--soft); }
 .dot.ok { background: var(--charge); border-color: var(--charge); }
 .dot.error { background: var(--warn); border-color: var(--warn); }

@@ -1,3 +1,4 @@
+import { Clipboard } from '@capacitor/clipboard';
 import { Capacitor } from '@capacitor/core';
 import { useState } from 'react';
 import { BleTransport } from '../obd/ble';
@@ -25,17 +26,22 @@ export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [log, setLog] = useState('');
+  const [copied, setCopied] = useState(false);
   const [tab, setTab] = useState<'live' | 'diagnose'>('live');
   const [results, setResults] = useState<Results>({});
 
   async function start(demo: boolean) {
     setBusy(true);
     setError('');
-    const transport = demo ? new DemoTransport() : new BleTransport();
+    setLog('');
+    setCopied(false);
+    const transport: Transport = demo ? new DemoTransport() : new BleTransport();
     const elm = new Elm(transport);
     try {
       await elm.connect(() => {
         setSession(null);
+        setLog(transport.log?.join('\n') ?? '');
         setError('Die Verbindung zum Dongle ist abgerissen. Verbinde dich erneut.');
       });
       setResults({});
@@ -43,9 +49,15 @@ export function App() {
       setSession({ elm, transport, demo });
     } catch (e) {
       setError(explain(e));
+      setLog(transport.log?.join('\n') ?? '');
     } finally {
       setBusy(false);
     }
+  }
+
+  async function copyLog() {
+    await Clipboard.write({ string: `${error}\n${navigator.userAgent}\n${log}` })
+      .then(() => setCopied(true), () => setCopied(false));
   }
 
   async function stop() {
@@ -74,6 +86,12 @@ export function App() {
         )}
         <button disabled={busy} onClick={() => start(true)}>Demo ansehen</button>
         {error && <p className="notice" role="alert">{error}</p>}
+        {log && (
+          <>
+            <button onClick={copyLog}>{copied ? 'Protokoll kopiert' : 'Protokoll kopieren'}</button>
+            <details className="log"><summary>Protokoll anzeigen</summary><pre>{log}</pre></details>
+          </>
+        )}
         <footer>
           <p>Nicht während der Fahrt bedienen. Zieh den Dongle nach der Nutzung ab.</p>
           <p>

@@ -1,12 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import fixtures from '../data/fixtures-2023.json';
-import { pickChannel } from './ble';
+import { BleTransport, listChannels, type BleLink } from './ble';
 import { command, COMMANDS } from './catalog';
 import { decodeCommand } from './decode';
 import { DemoTransport, frames } from './demo';
 import { Elm } from './elm';
 import { parseReadResponse } from './isotp';
 import type { Transport } from './transport';
+import { openWebLink } from './webble';
 
 /** Spielt einen Adapter nach; null als Antwort heißt: er schweigt. */
 class Fake implements Transport {
@@ -102,13 +103,70 @@ describe('Elm', () => {
   });
 });
 
-it('wählt das Vgate-Layout vor anderen Kanälen', () => {
-  const ch = (uuid: string, p: object) => ({ uuid, properties: p, descriptors: [] }) as never;
-  const id = (s: string) => `0000${s}-0000-1000-8000-00805F9B34FB`;
-  const got = pickChannel([
-    { uuid: id('FFF0'), characteristics: [ch(id('FFF1'), { notify: true, write: true })] },
-    { uuid: id('18F0'), characteristics: [ch(id('2AF0'), { notify: true }), ch(id('2AF1'), { write: true })] },
-  ]);
-  expect(got?.write).toBe(id('2AF1'));
-  expect(pickChannel([])).toBeNull();
+const id = (s: string) => `0000${s}-0000-1000-8000-00805F9B34FB`;
+const ch = (uuid: string, properties: object) => ({ uuid, properties, descriptors: [] }) as never;
+const VGATE: BleLink['services'] = [
+  { uuid: id('FFF0'), characteristics: [ch(id('FFF1'), { notify: true, write: true })] },
+  { uuid: id('18F0'), characteristics: [ch(id('2AF0'), { notify: true }), ch(id('2AF1'), { write: true, writeWithoutResponse: true })] },
+];
+
+describe('Bluetooth', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** Gerät, das nur über einen Kanal und eine Schreibart antwortet. */
+  function link(works: (c: { write: string; noResponse: boolean }) => boolean): BleLink {
+    const subs = new Map<string, (v: DataView) => void>();
+    return {
+      name: 'IOS-Vlink', services: VGATE,
+      async subscribe(c, cb) { subs.set(c.service, cb); },
+      async write(c, bytes) {
+        if (!works(c)) return;
+        const cmd = new TextDecoder().decode(bytes).trim();
+        const out = cmd.startsWith('AT') ? 'OK' : soc;
+        setTimeout(() => subs.get(c.service)!(new DataView(new TextEncoder().encode(`${out}\r\r>`).buffer)));
+      },
+      async close() {},
+    };
+  }
+
+  it('probiert das Vgate-Layout zuerst und beide Schreibarten', () => {
+    const got = listChannels(VGATE);
+    expect(got.map((c) => [c.write, c.noResponse])).toEqual([
+      [id('2AF1'), false], [id('2AF1'), true], [id('FFF1'), false],
+    ]);
+    expect(listChannels([])).toEqual([]);
+  });
+  it.each([
+    ['nur ohne Bestätigung', (c: { noResponse: boolean }) => c.noResponse],
+    ['nur auf einem anderen Dienst', (c: { write: string }) => c.write === id('FFF1')],
+  ])('findet einen Dongle, der %s antwortet', async (_n, works) => {
+    const elm = new Elm(new BleTransport(async () => link(works), 20));
+    await elm.connect(() => {});
+    expect((await elm.read('07', 'E5CE')).status).toBe('ok');
+  });
+  it('schreibt mit, was passiert ist, wenn nichts antwortet', async () => {
+    const t = new BleTransport(async () => link(() => false), 5);
+    await expect(new Elm(t).connect(() => {})).rejects.toThrow(/keinem Kanal/);
+    expect(t.log.join()).toMatch(/2af1 \(write, writeWithoutResponse\).*Keine Antwort/);
+  });
+  it.each(['original', 'neu', 'beide'])('empfängt im Browser jedes Paket einmal (Ereignis am Objekt: %s)', async (where) => {
+    const make = () => Object.assign(new EventTarget(), { uuid: id('2AF0'), properties: { notify: true }, value: undefined as DataView | undefined });
+    const [first, second] = [make(), make()];
+    Object.assign(first, { startNotifications: async () => second });
+    const gatt = {
+      connect: async () => gatt, disconnect() {},
+      getPrimaryServices: async () => [{ uuid: id('18F0'), getCharacteristics: async () => [first] }],
+    };
+    vi.stubGlobal('navigator', { bluetooth: { requestDevice: async () => Object.assign(new EventTarget(), { gatt }) } });
+    const l = await openWebLink([], () => {});
+    const got: number[] = [];
+    await l.subscribe({ service: id('18F0'), notify: id('2AF0'), write: '', noResponse: false }, (v) => got.push(v.getUint8(0)));
+    for (const n of [1, 2]) {
+      for (const o of where === 'original' ? [first] : where === 'neu' ? [second] : [first, second]) {
+        o.value = new DataView(Uint8Array.of(n).buffer);
+        o.dispatchEvent(new Event('characteristicvaluechanged'));
+      }
+    }
+    expect(got).toEqual([1, 2]);
+  });
 });
