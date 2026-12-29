@@ -14,7 +14,7 @@ export interface Command { ecu: string; did: string; confirmed2023: boolean; sig
  */
 const CURRENT: Fmt = { len: 32, sign: true, mul: -1, div: 100, min: -2000, max: 2000, unit: 'amps' };
 
-/** Von einem Nutzer an einem i4 gemessen: https://github.com/OBDb/BMW-i4/issues/40. Hier noch unbestätigt. */
+/** Von einem Nutzer an einem i4 gemessen: https://github.com/OBDb/BMW-i4/issues/40. Am i4 von 2024 plausibel. */
 const EXTRA: Command[] = [
   {
     ecu: '07', did: 'E545', confirmed2023: false,
@@ -51,7 +51,7 @@ export function command(ecu: string, did: string): Command {
 }
 
 export const ECU_NAMES: Record<string, string> = {
-  '07': 'Hochvoltakku', '14': 'Ladeanschluss', '15': 'Ladegerät', '1A': 'Antrieb',
+  '07': 'Hochvoltakku', '14': 'Antriebselektronik', '15': 'Ladegerät', '1A': 'Antrieb',
   '29': 'Bremsen und Reifen', '30': 'Lenkung', '56': 'Türen und Schloss',
   '60': 'Kombiinstrument', '63': 'Navigation', '78': 'Klima',
 };

@@ -45,11 +45,11 @@ Repository importieren. Vercel erkennt Vite, weitere Einstellungen sind nicht n�
 
 ## Stand der Daten
 
-Bestätigt an einem i4 von 2023 (OBDb) und einem von 2024: Ladestand, Spannung, Strom, Energieinhalt, Kapazität, Akkutemperatur, Reifen, Tempo, Kilometerstand und Außentemperatur. Der i4 von 2024 lehnt die Abfragen für Ladeanschluss, Bordcomputer und den Großteil der Klimawerte ab, Ladegerät, Antrieb und Türen antworten nicht.
+Bestätigt an einem i4 von 2023 (OBDb) und einem von 2024: Ladestand, Spannung, Strom, Energieinhalt, Kapazität, Akkutemperatur, Reifen, Tempo, Kilometerstand und Außentemperatur. Der i4 von 2024 lehnt die Abfragen für Ladeanschluss (`14`), Bordcomputer und den Großteil der Klimawerte ab, Ladegerät, Antrieb und Türen antworten nicht.
 
 Abweichung von OBDb: Der Akkustrom (`07.E561`) wird als 32-Bit-Wert gelesen, weil 16 Bit ab 327 A überlaufen. Positiv heißt Entladen, negativ Laden.
 
-Akkugesundheit (`E545`) und Zellspannung (`E553`) stammen aus [einer Messung in OBDb/BMW-i4#40](https://github.com/OBDb/BMW-i4/issues/40) und sind hier noch unbestätigt.
+Akkugesundheit (`E545`) und Zellspannung (`E553`) stammen aus [einer Messung in OBDb/BMW-i4#40](https://github.com/OBDb/BMW-i4/issues/40) und liefern an dem i4 von 2024 plausible Werte. Mit einer Werkstattmessung verglichen sind sie nicht.
 
 ## Datenquelle
 

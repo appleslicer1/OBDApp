@@ -229,6 +229,10 @@ describe('Fehlerspeicher', () => {
     ]);
     expect(t.sent.at(-1)).toBe('19020C');
   });
+  it('nennt einen Fehler nur aktiv, wenn er in diesem Fahrzyklus geprüft wurde', async () => {
+    const { elm } = await connect(() => frames('29', '5902FFDE00016DDE00022F').join('\r'));
+    expect(await elm.readFaults('29')).toMatchObject({ faults: [{ active: false, confirmed: true }, { active: true }] });
+  });
   it('unterscheidet leer, abgelehnt und stumm', async () => {
     const { elm } = await connect(() => frames('29', '5902FF').join('\r'));
     expect(await elm.readFaults('29')).toMatchObject({ status: 'ok', faults: [] });

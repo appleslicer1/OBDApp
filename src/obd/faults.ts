@@ -11,7 +11,9 @@ export function decodeFaults(data: Uint8Array): Fault[] {
   for (let i = 1; i + 4 <= data.length; i += 4) {
     const code = [...data.slice(i, i + 3)].map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
     if (code === '000000') continue;
-    out.push({ code, active: (data[i + 3] & 0x01) !== 0, confirmed: (data[i + 3] & 0x08) !== 0 });
+    const status = data[i + 3];
+    // Bit 6: in diesem Fahrzyklus noch nicht geprüft. Bit 0 stammt dann von früher.
+    out.push({ code, active: (status & 0x41) === 0x01, confirmed: (status & 0x08) !== 0 });
   }
   return out;
 }
