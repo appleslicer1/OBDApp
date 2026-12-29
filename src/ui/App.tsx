@@ -111,7 +111,7 @@ export function App() {
       </header>
       {tab === 'live'
         ? <Live elm={session.elm} />
-        : <Diagnose elm={session.elm} source={session.demo ? 'demo' : 'auto'} results={results} onResults={setResults} />}
+        : <Diagnose elm={session.elm} source={session.demo ? 'demo' : 'auto'} log={session.transport.log} results={results} onResults={setResults} />}
       <nav aria-label="Ansichten">
         <button aria-current={tab === 'live' ? 'page' : undefined} onClick={() => setTab('live')}>Live</button>
         <button aria-current={tab === 'diagnose' ? 'page' : undefined} onClick={() => setTab('diagnose')}>Diagnose</button>

@@ -4,7 +4,7 @@ import { BleTransport, listChannels, type BleLink } from './ble';
 import { command, COMMANDS } from './catalog';
 import { decodeCommand } from './decode';
 import { DemoTransport, frames } from './demo';
-import { Elm } from './elm';
+import { Elm, VARIANTS } from './elm';
 import { parseReadResponse } from './isotp';
 import type { Transport } from './transport';
 import { openWebLink } from './webble';
@@ -64,14 +64,40 @@ describe('Elm', () => {
     const elm = new Elm(t);
     await elm.connect(() => {});
     expect(t.sent.every((c) => /^(AT|22[0-9A-F]{4}$)/.test(c))).toBe(true);
+    for (const v of VARIANTS) {
+      expect(v.request('07', 'E5CE')).toMatch(/^(22E5CE|070322E5CE000000)$/);
+      expect(v.ack?.('07') ?? '0730000000000000').toBe('0730000000000000');
+    }
     expect(() => elm.read('07', '1234')).toThrow(/Katalog/);
   });
-  it('wechselt auf eigene Rahmen, wenn der Dongle ATCEA nicht kennt', async () => {
-    const t = new Fake((c) =>
-      c.startsWith('ATCEA') ? '?' : c.startsWith('AT') ? 'OK' : c === '070322E5CE' ? soc : 'NO DATA');
-    const elm = new Elm(t);
+  /** Verhalten aus dem Protokoll vom 29.12.2026: Vgate iCar Pro an einem i4 von 2024. */
+  const vgate = (ack: boolean) => (c: string) => {
+    if (c.startsWith('AT')) return 'OK';
+    const [first, rest] = ['607F1100962E5CE1112', '607F121110D1120FFFF'];
+    if (c === '22E5CE') return `${first}\rCAN ERROR`;
+    if (c === '070322E5CE000000') return first;
+    if (c === '0730000000000000' && ack) return rest;
+    if (c === '22E54D') return '607F10562E54D9574';
+    return 'NO DATA';
+  };
+  it('quittiert selbst, wenn der Dongle an der Quittung scheitert', async () => {
+    const elm = new Elm(new Fake(vgate(true)), 100, 0);
     await elm.connect(() => {});
-    expect(elm.framing).toBe('manual');
+    expect(elm.variant.name).toBe('App quittiert selbst');
+    const r = await elm.read('07', 'E5CE');
+    expect(r.status === 'ok' && r.values.I4_HVBAT_SOC).toBeCloseTo(43.7);
+  });
+  it('verbindet sich auch, wenn nur kurze Antworten durchkommen', async () => {
+    const elm = new Elm(new Fake(vgate(false)), 100, 0);
+    await elm.connect(() => {});
+    expect(elm.longReplies).toBe(false);
+    expect((await elm.read('07', 'E54D')).status).toBe('ok');
+  });
+  it('kommt ohne ATCEA aus', async () => {
+    const elm = new Elm(new Fake((c) =>
+      /^ATCEA../.test(c) ? '?' : c.startsWith('AT') ? 'OK' : c === '070322E5CE000000' ? soc : 'NO DATA'), 100, 0);
+    await elm.connect(() => {});
+    expect((await elm.read('07', 'E5CE')).status).toBe('ok');
   });
   it('erklärt, wenn das Auto schläft', async () => {
     const elm = new Elm(new Fake((c) => (c.startsWith('AT') ? 'OK' : 'NO DATA')));

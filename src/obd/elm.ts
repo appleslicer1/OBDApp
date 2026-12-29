@@ -8,13 +8,57 @@ export type ReadResult =
   | { status: 'rejected'; code: number; raw: string[] }
   | { status: 'silent' | 'error'; detail: string; raw: string[] };
 
-/** auto: Adapter baut die Rahmen. manual: wir liefern Adresse und Länge selbst mit. */
-export type Framing = 'auto' | 'manual';
+/**
+ * Lange Antworten kommen in mehreren CAN-Rahmen. Nach dem ersten wartet das Auto auf eine Quittung
+ * (Flow Control). ELM327-Nachbauten setzen das unterschiedlich um, darum probieren wir Varianten durch.
+ */
+export interface Variant {
+  name: string;
+  /** Einmalige Einstellungen. */
+  setup: string[];
+  /** Einstellungen je Steuergerät. */
+  select: (ecu: string) => string[];
+  request: (ecu: string, did: string) => string;
+  /** Quittung, die die App selbst sendet. */
+  ack?: (ecu: string) => string;
+}
 
-const INIT = [
-  'ATE0', 'ATL0', 'ATS0', 'ATH1', 'ATSP6', 'ATAT1', 'ATST96',
-  'ATSH6F1', 'ATFCSH6F1', 'ATFCSD07300000', 'ATFCSM1',
+const short = (_: string, did: string) => `22${did}`;
+// Volle 8 Byte: Manche Steuergeräte ignorieren kürzere Rahmen.
+const full = (ecu: string, did: string) => `${ecu}0322${did}000000`;
+const AUTO = ['ATCAF1', 'ATCFC1', 'ATAT1', 'ATST96'];
+const RAW = ['ATCAF0', 'ATCEA'];
+
+export const VARIANTS: Variant[] = [
+  {
+    name: 'Adapter, Quittung mit Adresse',
+    setup: [...AUTO, 'ATFCSH6F1', 'ATFCSD07300000', 'ATFCSM1'],
+    select: (e) => [`ATFCSD${e}300000`, `ATCEA${e}`], request: short,
+  },
+  {
+    // Die Pause nach der ersten Teilantwort bleibt unter den üblichen 1000 ms, nach denen das Auto aufgibt.
+    name: 'App quittiert selbst',
+    setup: [...RAW, 'ATCFC0', 'ATAT0', 'ATST32'],
+    select: () => [], request: full, ack: (e) => `${e}30${'0'.repeat(12)}`,
+  },
+  {
+    name: 'Rohdaten, Quittung mit Adresse',
+    setup: [...RAW, 'ATCFC1', 'ATAT1', 'ATST96', 'ATFCSH6F1', 'ATFCSD07300000', 'ATFCSM1'],
+    select: (e) => [`ATFCSD${e}300000`], request: full,
+  },
+  {
+    name: 'Adapter, Quittung ohne Adresse',
+    setup: [...AUTO, 'ATFCSH6F1', 'ATFCSD300000', 'ATFCSM1'],
+    select: (e) => [`ATCEA${e}`], request: short,
+  },
+  {
+    name: 'Adapter, automatische Quittung',
+    setup: [...AUTO, 'ATFCSM0'],
+    select: (e) => [`ATCEA${e}`], request: short,
+  },
 ];
+
+const INIT = ['ATE0', 'ATL0', 'ATS0', 'ATH1', 'ATSP6', 'ATSH6F1'];
 const ADAPTER_ERRORS = /CAN ERROR|BUS ERROR|BUS BUSY|BUFFER FULL|FB ERROR|DATA ERROR|RX ERROR|STOPPED|UNABLE|^\?$|^ERR/;
 
 /**
@@ -23,7 +67,9 @@ const ADAPTER_ERRORS = /CAN ERROR|BUS ERROR|BUS BUSY|BUFFER FULL|FB ERROR|DATA E
  */
 export class Elm {
   version = '';
-  framing: Framing = 'auto';
+  variant: Variant = VARIANTS[0];
+  /** Falsch, wenn keine Variante lange Antworten vollständig liefert. */
+  longReplies = true;
   private buffer = '';
   private waiter: ((text: string) => void) | null = null;
   private queue: Promise<unknown> = Promise.resolve();
@@ -32,10 +78,12 @@ export class Elm {
   private lost = false;
   private transport: Transport;
   private timeoutMs: number;
+  private settleMs: number;
 
-  constructor(transport: Transport, timeoutMs = 5000) {
+  constructor(transport: Transport, timeoutMs = 5000, settleMs = 1100) {
     this.transport = transport;
     this.timeoutMs = timeoutMs;
+    this.settleMs = settleMs;
   }
 
   async connect(onLost: () => void): Promise<void> {
@@ -51,7 +99,7 @@ export class Elm {
     try {
       this.version = (await this.send('ATZ')).filter((l) => l !== 'ATZ').join(' ');
       for (const c of INIT) await this.expectOk(c);
-      await this.chooseFraming();
+      await this.chooseVariant();
     } catch (e) {
       await this.close();
       throw e;
@@ -71,42 +119,54 @@ export class Elm {
     return run;
   }
 
-  /** Manche ELM327-Nachbauten beherrschen ATCEA nicht. Dann bauen wir die Rahmen selbst. */
-  private async chooseFraming(): Promise<void> {
+  private async chooseVariant(): Promise<void> {
     const probe = command('07', 'E5CE');
-    for (const mode of ['auto', 'manual'] as const) {
-      this.framing = mode;
-      this.ecu = '';
-      await this.expectOk(mode === 'auto' ? 'ATCAF1' : 'ATCAF0');
-      if (mode === 'manual') await this.send('ATCEA');
+    let partial: Variant | null = null;
+    for (const v of VARIANTS) {
+      if (!(await this.use(v))) continue;
       const r = await this.readNow(probe);
       if (r.status === 'ok' || r.status === 'rejected') return;
+      if (r.raw.some((l) => l.startsWith('607F1'))) {
+        partial ??= v;
+        // Das Auto wartet noch auf die Quittung und nimmt erst danach neue Fragen an.
+        await new Promise((resolve) => setTimeout(resolve, this.settleMs));
+      }
+    }
+    if (partial && (await this.use(partial))) {
+      this.longReplies = false;
+      return;
     }
     throw new Error(
       'Der Dongle antwortet, das Auto aber nicht. Schalte die Fahrbereitschaft ein und verbinde dich erneut.',
     );
   }
 
+  private async use(v: Variant): Promise<boolean> {
+    this.variant = v;
+    this.ecu = '';
+    for (const c of v.setup) if (!(await this.send(c)).includes('OK')) return false;
+    return true;
+  }
+
   private async readNow(cmd: Command): Promise<ReadResult> {
-    if (this.ecu !== cmd.ecu) {
-      this.ecu = '';
-      const setup = [`ATCRA6${cmd.ecu}`, `ATFCSD${cmd.ecu}300000`];
-      if (this.framing === 'auto') setup.push(`ATCEA${cmd.ecu}`);
-      for (const c of setup) {
-        const lines = await this.send(c);
-        if (!lines.includes('OK')) {
-          return { status: 'error', detail: `Dongle kennt ${c} nicht`, raw: lines };
-        }
-      }
-      this.ecu = cmd.ecu;
-    }
-    const request = this.framing === 'auto' ? `22${cmd.did}` : `${cmd.ecu}0322${cmd.did}`;
-    let raw: string[];
+    const v = this.variant;
+    let raw: string[] = [];
     try {
-      raw = await this.send(request);
+      if (this.ecu !== cmd.ecu) {
+        this.ecu = '';
+        for (const c of [`ATCRA6${cmd.ecu}`, ...v.select(cmd.ecu)]) {
+          const lines = await this.send(c);
+          if (!lines.includes('OK')) return { status: 'error', detail: `Dongle kennt ${c} nicht`, raw: lines };
+        }
+        this.ecu = cmd.ecu;
+      }
+      raw = await this.send(v.request(cmd.ecu, cmd.did));
+      if (v.ack && raw.some((l) => l.startsWith(`6${cmd.ecu}F11`))) {
+        raw = [...raw, ...(await this.send(v.ack(cmd.ecu)))];
+      }
     } catch (e) {
       if (this.lost) throw e;
-      return { status: 'error', detail: (e as Error).message, raw: [] };
+      return { status: 'error', detail: (e as Error).message, raw };
     }
     const r = parseReadResponse(raw, cmd.ecu, cmd.did);
     if (r.kind === 'data') return { status: 'ok', values: decodeCommand(cmd, r.data), raw };

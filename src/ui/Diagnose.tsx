@@ -10,11 +10,12 @@ const STATUS = {
   ok: 'Wert da', rejected: 'Vom Auto abgelehnt', silent: 'Keine Antwort', error: 'Fehler',
 } as const;
 
-export function report(elm: Elm, source: string, results: Results): string {
+export function report(elm: Elm, source: string, results: Results, log: string[] = []): string {
   return JSON.stringify({
-    created: new Date().toISOString(), source, adapter: elm.version, framing: elm.framing,
+    created: new Date().toISOString(), source, adapter: elm.version, variant: elm.variant.name, longReplies: elm.longReplies,
     catalog: DATA_SOURCE.commit,
     results: COMMANDS.filter((c) => results[keyOf(c)]).map((c) => ({ ecu: c.ecu, did: c.did, ...results[keyOf(c)] })),
+    log,
   }, null, 1);
 }
 
@@ -41,9 +42,9 @@ function Entry({ cmd, result }: { cmd: Command; result: ReadResult }) {
   );
 }
 
-interface Props { elm: Elm; source: string; results: Results; onResults: (r: Results) => void }
+interface Props { elm: Elm; source: string; log?: string[]; results: Results; onResults: (r: Results) => void }
 
-export function Diagnose({ elm, source, results, onResults }: Props) {
+export function Diagnose({ elm, source, log, results, onResults }: Props) {
   const [running, setRunning] = useState(false);
   const [message, setMessage] = useState('');
   const active = useRef(false);
@@ -73,7 +74,7 @@ export function Diagnose({ elm, source, results, onResults }: Props) {
 
   async function copy() {
     try {
-      await Clipboard.write({ string: report(elm, source, results) });
+      await Clipboard.write({ string: report(elm, source, results, log) });
       setMessage('Bericht kopiert');
     } catch {
       setMessage('Kopieren hat nicht geklappt. Erlaube den Zugriff auf die Zwischenablage.');
@@ -84,6 +85,9 @@ export function Diagnose({ elm, source, results, onResults }: Props) {
     <main>
       <h1>Was liefert dein i4?</h1>
       <p>Der Test fragt {COMMANDS.length} Datenblöcke nacheinander ab. Er liest nur und verändert nichts am Auto.</p>
+      {!elm.longReplies && (
+        <p className="notice">Der Dongle liefert bisher nur kurze Antworten vollständig. Starte den Test trotzdem und kopiere den Bericht, er zeigt, woran es liegt.</p>
+      )}
       <div className="actions">
         {running
           ? <button onClick={() => { active.current = false; }}>Test abbrechen</button>
