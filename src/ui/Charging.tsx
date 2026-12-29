@@ -1,6 +1,7 @@
+import { Clipboard } from '@capacitor/clipboard';
 import { useState } from 'react';
 import type { Values } from '../obd/decode';
-import { isCharging, power, type ChargeSession, type Sample } from './charge';
+import { chargeId, isCharging, power, toTable, type ChargeSession, type Sample } from './charge';
 import { num } from './labels';
 import { Row } from './Live';
 
@@ -67,13 +68,39 @@ function rows(samples: Sample[]): Sample[] {
   });
 }
 
-interface Props { values: Values; session: ChargeSession | null; demo: boolean }
+const day = (t: number) =>
+  new Date(t).toLocaleString('de-DE', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const range = (s: Sample[], get: (p: Sample) => number | null | undefined) => {
+  const [a, b] = [get(s[0]), get(s.at(-1)!)];
+  return a == null || b == null ? null : `${num(a, 0)} auf ${num(b, 0)}`;
+};
 
-export function Charging({ values, session, demo }: Props) {
+interface Props {
+  values: Values; charges: ChargeSession[]; saved: boolean; demo: boolean;
+  onNote: (id: number, note: string) => void; onDelete: (id: number) => void;
+}
+
+export function Charging({ values, charges, saved, demo, onNote, onDelete }: Props) {
+  const [selected, setSelected] = useState<number | null>(null);
+  const [message, setMessage] = useState('');
+  const [confirming, setConfirming] = useState(false);
   const kw = power(values);
   const charging = isCharging(values);
+  const session = charges.find((c) => chargeId(c) === selected) ?? charges[0];
   const s = session?.samples ?? [];
-  const minutes = s.length ? (s.at(-1)!.t - s[0].t) / 60_000 : 0;
+  const temps = s.length ? range(s, (p) => p.temp) : null;
+
+  async function copy(list: ChargeSession[]) {
+    const ok = await Clipboard.write({ string: toTable(list) }).then(() => true, () => false);
+    const n = list.reduce((sum, c) => sum + c.samples.length, 0);
+    setMessage(ok ? `${n} Messpunkte kopiert` : 'Kopieren hat nicht geklappt. Versuch es noch einmal.');
+  }
+
+  function choose(id: number | null) {
+    setSelected(id);
+    setMessage('');
+    setConfirming(false);
+  }
 
   return (
     <main>
@@ -81,20 +108,39 @@ export function Charging({ values, session, demo }: Props) {
         <>
           <h1>Lädt</h1>
           <p className="charge-now">{num(-kw, -kw < 20 ? 1 : 0)}<small>kW</small></p>
+          {values.I4_HVBAT_T != null && <p>Akku {num(values.I4_HVBAT_T, 1)} °C</p>}
         </>
       ) : <h1>Lädt gerade nicht</h1>}
-      {s.length === 0 ? (
+      {!saved && <p className="notice" role="alert">Die Ladung lässt sich nicht speichern. Kopiere sie, bevor du die App schließt, und lösche alte Ladungen.</p>}
+      {!session ? (
         <p>Verbinde dich beim Laden mit dem Auto und lass die App offen. Dann zeichnet sie hier die Ladekurve auf.</p>
       ) : (
         <>
-          <h2>{demo ? 'Ladekurve mit erfundenen Werten' : charging ? 'Ladekurve in kW' : `Letzte Ladung am ${new Date(s[0].t).toLocaleDateString('de-DE')}, in kW`}</h2>
-          <Curve samples={s} />
+          <h2>{demo ? 'Ladekurve mit erfundenen Werten' : 'Ladekurve in kW'}</h2>
+          <label className="field">
+            Ladung
+            <select value={chargeId(session)} onChange={(e) => choose(Number(e.target.value))}>
+              {charges.map((c) => <option key={chargeId(c)} value={chargeId(c)}>{day(chargeId(c))}{c.note && `, ${c.note}`}</option>)}
+            </select>
+          </label>
+          <Curve key={chargeId(session)} samples={s} />
           <dl>
-            <Row name="Geladen" value={session!.kwh} unit="kWh" />
-            <div className="row"><dt>Ladestand</dt><dd>{num(s[0].soc, 0)} auf {num(s.at(-1)!.soc, 0)} %</dd></div>
-            <Row name="Aufgezeichnet" value={minutes} unit="Minuten" digits={0} />
+            <Row name="Geladen" value={session.kwh} unit="kWh" />
+            <div className="row"><dt>Ladestand</dt><dd>{range(s, (p) => p.soc)} %</dd></div>
+            {temps && <div className="row"><dt>Akkutemperatur</dt><dd>{temps} °C</dd></div>}
+            <Row name="Aufgezeichnet" value={(s.at(-1)!.t - s[0].t) / 60_000} unit="Minuten" digits={0} />
             <Row name="Höchste Leistung" value={Math.max(...s.map((p) => p.kw))} unit="kW" digits={0} />
           </dl>
+          <label className="field">
+            Notiz
+            <input value={session.note ?? ''} maxLength={80} placeholder="Säule und Leistung, z. B. 300 kW"
+              onChange={(e) => onNote(chargeId(session), e.target.value)} />
+          </label>
+          <div className="actions">
+            <button className="primary" onClick={() => copy([session])}>Ladung kopieren</button>
+            {charges.length > 1 && <button onClick={() => copy(charges)}>Alle {charges.length} kopieren</button>}
+          </div>
+          {message && <p role="status">{message}</p>}
           <details>
             <summary>Werte als Tabelle</summary>
             <table>
@@ -108,6 +154,12 @@ export function Charging({ values, session, demo }: Props) {
               </tbody>
             </table>
           </details>
+          {confirming ? (
+            <div className="actions">
+              <button onClick={() => { onDelete(chargeId(session)); choose(null); }}>Endgültig löschen</button>
+              <button className="quiet" onClick={() => setConfirming(false)}>Behalten</button>
+            </div>
+          ) : <button className="quiet" onClick={() => setConfirming(true)}>Diese Ladung löschen</button>}
         </>
       )}
     </main>

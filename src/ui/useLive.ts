@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Values } from '../obd/decode';
 import type { Elm } from '../obd/elm';
-import { demoCharge, load, record, save, type ChargeSession } from './charge';
+import { chargeId, deleteCharge, demoCharges, loadCharges, record, saveCharge, type ChargeSession } from './charge';
 
 export type Tab = 'live' | 'laden' | 'reifen' | 'diagnose';
 
@@ -41,19 +41,22 @@ function useAwake(on: boolean): void {
 export function useLive(elm: Elm | null, tab: Tab, demo: boolean) {
   const [values, setValues] = useState<Values>({});
   const [fresh, setFresh] = useState(true);
-  const [charge, setCharge] = useState<ChargeSession | null>(null);
+  const [charges, setCharges] = useState<ChargeSession[]>([]);
+  const [saved, setSaved] = useState(true);
   const latest = useRef<Values>({});
-  const recording = useRef<ChargeSession | null>(null);
+  /** Neueste zuerst. Nur die erste kann noch wachsen. */
+  const all = useRef<ChargeSession[]>([]);
   const due = useRef(new Map<string, number>());
   useAwake(elm !== null);
 
   useEffect(() => {
     latest.current = {};
     due.current.clear();
-    recording.current = demo ? demoCharge(Date.now()) : load();
+    all.current = demo ? demoCharges(Date.now()) : loadCharges();
     setValues({});
     setFresh(true);
-    setCharge(recording.current);
+    setCharges(all.current);
+    setSaved(true);
   }, [elm, demo]);
 
   const paused = tab === 'diagnose';
@@ -77,11 +80,13 @@ export function useLive(elm: Elm | null, tab: Tab, demo: boolean) {
           }
           // Strom und Spannung liegen jetzt dicht beieinander, darum hier aufzeichnen.
           if (did === 'E561' && r.status === 'ok' && !demo) {
-            const next = record(recording.current, latest.current, Date.now());
-            if (next && next !== recording.current) {
-              recording.current = next;
-              setCharge(next);
-              save(next);
+            const current = all.current[0] ?? null;
+            const next = record(current, latest.current, Date.now());
+            if (next && next !== current) {
+              const grown = current && chargeId(current) === chargeId(next);
+              all.current = [next, ...all.current.slice(grown ? 1 : 0)];
+              setCharges(all.current);
+              setSaved(saveCharge(next));
             }
           }
           // Was das Auto ablehnt oder nicht beantwortet, bremst sonst jede Runde.
@@ -97,5 +102,19 @@ export function useLive(elm: Elm | null, tab: Tab, demo: boolean) {
     };
   }, [elm, demo, paused, tyres]);
 
-  return { values, fresh, charge };
+  function setNote(id: number, note: string) {
+    all.current = all.current.map((c) => (chargeId(c) === id ? { ...c, note } : c));
+    setCharges(all.current);
+    const changed = all.current.find((c) => chargeId(c) === id);
+    if (!demo && changed) setSaved(saveCharge(changed));
+  }
+
+  function remove(id: number) {
+    all.current = all.current.filter((c) => chargeId(c) !== id);
+    setCharges(all.current);
+    if (!demo) deleteCharge(id);
+    setSaved(true);
+  }
+
+  return { values, fresh, charges, saved, setNote, remove };
 }

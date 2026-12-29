@@ -137,7 +137,10 @@ export function App() {
         <p className="notice stale" role="status">Seit einigen Sekunden kommen keine neuen Werte. Ist das Auto noch an?</p>
       )}
       {tab === 'live' && <Live values={live.values} />}
-      {tab === 'laden' && <Charging values={live.values} session={live.charge} demo={session.demo} />}
+      {tab === 'laden' && (
+        <Charging values={live.values} charges={live.charges} saved={live.saved} demo={session.demo}
+          onNote={live.setNote} onDelete={live.remove} />
+      )}
       {tab === 'reifen' && <Tyres values={live.values} />}
       {tab === 'diagnose' && (
         <Diagnose elm={session.elm} source={session.demo ? 'demo' : 'auto'} log={session.transport.log} results={results} onResults={setResults}

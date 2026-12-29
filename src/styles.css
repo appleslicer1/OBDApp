@@ -98,6 +98,11 @@ nav button[aria-current] { color: var(--ink); font-weight: 600; box-shadow: inse
 .chart .cross { stroke: var(--soft); stroke-width: 1; }
 .chart .point { fill: var(--charge); stroke: var(--road); stroke-width: 2; }
 .chart text { fill: var(--soft); font-size: 12px; font-variant-numeric: tabular-nums; }
+.field { display: block; margin: 1rem 0; color: var(--soft); }
+.field select, .field input {
+  display: block; box-sizing: border-box; width: 100%; min-height: 48px; margin-top: .3rem; padding: 0 .75rem;
+  font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--soft); border-radius: 6px;
+}
 .readout { min-height: 1.5em; margin: 0; font-variant-numeric: tabular-nums; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { text-align: right; padding: .4rem 0; border-bottom: 1px solid var(--line); font-weight: 400; }

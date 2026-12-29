@@ -1,5 +1,5 @@
-import { expect, it } from 'vitest';
-import { cockpitSoc, flow, isCharging, record, type ChargeSession } from './charge';
+import { afterEach, expect, it, vi } from 'vitest';
+import { chargeId, cockpitSoc, deleteCharge, flow, isCharging, loadCharges, record, saveCharge, toTable, type ChargeSession } from './charge';
 
 const at = (soc: number, amps = -268, speed = 0, kwh = 38) =>
   ({ I4_HVBAT_V: 430, I4_HVBAT_CURRENT: amps, I4_VSS: speed, I4_HVBAT_SOC: soc, I4_HVBAT_E_STORED: kwh });
@@ -41,4 +41,55 @@ it('bestimmt die Richtung des Stroms', () => {
 it('rechnet den Ladestand im Cockpit aus Energie und Kapazität', () => {
   expect(cockpitSoc({ I4_HVBAT_E_STORED: 52.5, I4_HVBAT_E_CAP: 77.16 })).toBeCloseTo(68.04);
   expect(cockpitSoc({ I4_HVBAT_E_STORED: 52.5, I4_HVBAT_E_CAP: null })).toBeNull();
+});
+
+afterEach(() => { vi.unstubAllGlobals(); });
+function storage(initial: Record<string, string> = {}) {
+  const m = new Map(Object.entries(initial));
+  vi.stubGlobal('localStorage', {
+    get length() { return m.size; },
+    key: (i: number) => [...m.keys()][i] ?? null,
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => { m.set(k, v); },
+    removeItem: (k: string) => { m.delete(k); },
+  });
+  return m;
+}
+
+it('exportiert Temperaturen und Leistung als Tabelle', () => {
+  const v = { ...at(50), I4_HVBAT_T: 31.25, I4_HVBAT_CT_MIN: 29.5, I4_HVBAT_CT_MAX: 33, I4_AAT: 7.5, I4_HVBAT_E_CAP: 76 };
+  const start = new Date(2026, 11, 29, 9, 5, 0).getTime();
+  const s = { ...record(record(null, v, start), { ...v, I4_AAT: null }, start + 30_000)!, note: 'Ionity\t300\nkW' };
+  const lines = toTable([s]).split('\n').map((l) => l.split('\t'));
+  expect(lines).toHaveLength(3);
+  expect(new Set(lines.map((l) => l.length)).size).toBe(1);
+  const cell = (row: number, name: string) => lines[row][lines[0].indexOf(name)];
+  expect(cell(1, 'Zeit')).toBe('2026-12-29 09:05:00');
+  expect(cell(2, 'Minute')).toBe('0,50');
+  expect(cell(1, 'Leistung kW')).toBe('115,24');
+  expect(cell(1, 'Strom A')).toBe('268,00');
+  expect(cell(1, 'Ladestand Cockpit %')).toBe('50,00');
+  expect(cell(1, 'Akku kälteste Zelle °C')).toBe('29,50');
+  expect(cell(1, 'Notiz')).toBe('Ionity 300 kW');
+  expect(cell(2, 'Außen °C')).toBe('');
+});
+
+it('speichert mehrere Ladungen, übernimmt die alte und löscht einzeln', () => {
+  const m = storage({
+    'letzte-ladung': JSON.stringify({ samples: [{ t: 1000, soc: 40, kw: 100, temp: 20 }], startKwh: 30, kwh: 0 }),
+    'ladung-5': '{kaputt', dongle: '{}',
+  });
+  saveCharge(record(null, at(50), 9000)!);
+  expect(loadCharges().map(chargeId)).toEqual([9000, 1000]);
+  expect(m.has('letzte-ladung')).toBe(false);
+  expect(toTable(loadCharges()).split('\n')).toHaveLength(3);
+  deleteCharge(9000);
+  expect(loadCharges().map(chargeId)).toEqual([1000]);
+});
+
+it('meldet einen vollen Speicher und behält die Notiz beim Weiterladen', () => {
+  vi.stubGlobal('localStorage', { setItem: () => { throw new Error('voll'); } });
+  const s = { ...record(null, at(50), 0)!, note: 'Säule' };
+  expect(saveCharge(s)).toBe(false);
+  expect(record(s, at(51), 6000)?.note).toBe('Säule');
 });
