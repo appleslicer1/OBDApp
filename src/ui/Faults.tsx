@@ -12,19 +12,28 @@ interface Props {
 export function Faults({ elm, results, onResults, disabled, onRunning }: Props) {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [message, setMessage] = useState('');
+  const [ask, setAsk] = useState(false);
   const active = useRef(false);
   useEffect(() => () => { active.current = false; }, []);
 
-  async function run(ecus: string[], search: boolean) {
+  async function run(ecus: string[], search: boolean, passenger = false) {
     active.current = true;
     onRunning(true);
     setMessage('');
+    setAsk(false);
     setProgress({ done: 0, total: ecus.length });
     try {
       const speed = await elm.read('60', 'D107');
       if (speed.status === 'ok' && speed.values.I4_VSS) {
-        setMessage('Das Auto fährt. Lies den Fehlerspeicher nur im Stand.');
-        return;
+        // Die Suche spricht auch unbekannte Steuergeräte an, das bleibt dem Stand vorbehalten.
+        if (search) {
+          setMessage('Das Auto fährt. Alle Adressen durchsuchen geht nur im Stand.');
+          return;
+        }
+        if (!passenger) {
+          setAsk(true);
+          return;
+        }
       }
       const next: FaultResults = {};
       onResults({});
@@ -88,6 +97,14 @@ export function Faults({ elm, results, onResults, disabled, onRunning }: Props) 
           <progress max={progress.total} value={progress.done} aria-label="Fortschritt" />
           <p>{progress.done} von {progress.total} Adressen geprüft</p>
         </>
+      )}
+      {ask && (
+        <div role="alert">
+          <p className="notice">Das Auto fährt. Bediene die App nur, wenn du Beifahrer bist.</p>
+          <div className="actions">
+            <button disabled={disabled} onClick={() => run(KNOWN_ECUS, false, true)}>Ich bin Beifahrer, Fehler lesen</button>
+          </div>
+        </div>
       )}
       {message && <p className="notice" role="status">{message}</p>}
       {all.length > 0 && (
