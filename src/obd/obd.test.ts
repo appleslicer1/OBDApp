@@ -4,6 +4,7 @@ import { BleTransport, listChannels, type BleLink } from './ble';
 import { command, COMMANDS } from './catalog';
 import { decodeCommand } from './decode';
 import { DemoTransport, frames } from './demo';
+import { ALL_ECUS } from './faults';
 import { Elm, VARIANTS } from './elm';
 import { parseReadResponse } from './isotp';
 import type { Transport } from './transport';
@@ -67,7 +68,7 @@ describe('Elm', () => {
     await elm.connect(() => {});
     expect(t.sent.every((c) => /^(AT|22[0-9A-F]{4}$)/.test(c))).toBe(true);
     for (const v of VARIANTS) {
-      expect(v.request('07', 'E5CE')).toMatch(/^(22E5CE|070322E5CE000000)$/);
+      expect(v.request('07', '22E5CE')).toMatch(/^(22E5CE|070322E5CE000000)$/);
       expect(v.ack?.('07') ?? '0730000000000000').toBe('0730000000000000');
     }
     expect(() => elm.read('07', '1234')).toThrow(/Katalog/);
@@ -204,5 +205,40 @@ describe('Stromrichtung, Rohdaten eines i4 von 2024', () => {
     const r = parseReadResponse([`607F1100762E561${high}`, rest as string], '07', 'E561');
     if (r.kind !== 'data') throw new Error(r.kind);
     expect(decodeCommand(command('07', 'E561'), r.data).I4_HVBAT_CURRENT).toBeCloseTo(want as number);
+  });
+});
+
+describe('Fehlerspeicher', () => {
+  const connect = async (answer: (c: string) => string) => {
+    const t = new Fake((c) => (c.startsWith('AT') ? 'OK' : c === '22E5CE' ? soc : answer(c)));
+    const elm = new Elm(t);
+    await elm.connect(() => {});
+    return { elm, t };
+  };
+  it('liest mehrere Fehler über mehrere Rahmen, auch nach „Antwort folgt“', async () => {
+    const payload = `5902FF${'48123408'}${'D9040A2F'}${'21000124'.repeat(30)}`;
+    const { elm, t } = await connect(() => [...frames('29', '7F1978'), ...frames('29', payload)].join('\r'));
+    const r = await elm.readFaults('29');
+    if (r.status !== 'ok') throw new Error(r.status);
+    expect(r.faults).toHaveLength(32);
+    expect(r.faults.slice(0, 3)).toEqual([
+      { code: '481234', active: false, confirmed: true },
+      { code: 'D9040A', active: true, confirmed: true },
+      { code: '210001', active: false, confirmed: false },
+    ]);
+    expect(t.sent.at(-1)).toBe('19020C');
+  });
+  it('unterscheidet leer, abgelehnt und stumm', async () => {
+    const { elm } = await connect(() => frames('29', '5902FF').join('\r'));
+    expect(await elm.readFaults('29')).toMatchObject({ status: 'ok', faults: [] });
+    const no = await connect(() => frames('29', '7F1911').join('\r'));
+    expect(await no.elm.readFaults('29')).toMatchObject({ status: 'rejected', code: 0x11 });
+    const off = await connect(() => 'NO DATA');
+    expect((await off.elm.readFaults('29')).status).toBe('silent');
+  });
+  it('spricht nur Einzeladressen an', () => {
+    expect(ALL_ECUS).toHaveLength(237);
+    expect(ALL_ECUS).not.toContain('DF');
+    expect(ALL_ECUS).not.toContain('F1');
   });
 });

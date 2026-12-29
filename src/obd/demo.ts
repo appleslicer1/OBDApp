@@ -81,6 +81,12 @@ export class DemoTransport implements Transport {
     else if (cmd.startsWith('22')) {
       out = reply(this.ecu, cmd.slice(2), (Date.now() - this.started) / 1000).join('\r');
     }
+    else if (cmd.startsWith('19')) {
+      const known = ['07', '14', '29', '30', '60', '63', '78'].includes(this.ecu);
+      // Erfundene Codes.
+      const faults: Record<string, string> = { 29: 'DE000128', 78: 'DE00022FDE000308' };
+      out = known ? frames(this.ecu, `5902FF${faults[this.ecu] ?? ''}`).join('\r') : 'NO DATA';
+    }
     setTimeout(() => this.open_ && this.onData(`${out}\r\r>`), this.delayMs);
   }
 

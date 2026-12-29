@@ -1,10 +1,16 @@
 import { command, type Command } from './catalog';
 import { decodeCommand, type Values } from './decode';
-import { parseReadResponse } from './isotp';
+import { decodeFaults, FAULT_REQUEST, type Fault } from './faults';
+import { parseResponse, type UdsResult } from './isotp';
 import type { Transport } from './transport';
 
 export type ReadResult =
   | { status: 'ok'; values: Values; raw: string[] }
+  | { status: 'rejected'; code: number; raw: string[] }
+  | { status: 'silent' | 'error'; detail: string; raw: string[] };
+
+export type FaultResult =
+  | { status: 'ok'; faults: Fault[]; raw: string[] }
   | { status: 'rejected'; code: number; raw: string[] }
   | { status: 'silent' | 'error'; detail: string; raw: string[] };
 
@@ -18,14 +24,14 @@ export interface Variant {
   setup: string[];
   /** Einstellungen je Steuergerät. */
   select: (ecu: string) => string[];
-  request: (ecu: string, did: string) => string;
+  request: (ecu: string, uds: string) => string;
   /** Quittung, die die App selbst sendet. */
   ack?: (ecu: string) => string;
 }
 
-const short = (_: string, did: string) => `22${did}`;
+const short = (_: string, uds: string) => uds;
 // Volle 8 Byte: Manche Steuergeräte ignorieren kürzere Rahmen.
-const full = (ecu: string, did: string) => `${ecu}0322${did}000000`;
+const full = (ecu: string, uds: string) => `${ecu}0${uds.length / 2}${uds}`.padEnd(16, '0');
 const AUTO = ['ATCAF1', 'ATCFC1', 'ATAT1', 'ATST96'];
 const RAW = ['ATCAF0', 'ATCEA'];
 
@@ -61,9 +67,18 @@ export const VARIANTS: Variant[] = [
 const INIT = ['ATE0', 'ATL0', 'ATS0', 'ATH1', 'ATSP6', 'ATSH6F1'];
 const ADAPTER_ERRORS = /CAN ERROR|BUS ERROR|BUS BUSY|BUFFER FULL|FB ERROR|DATA ERROR|RX ERROR|STOPPED|UNABLE|^\?$|^ERR/;
 
+function failure(r: Exclude<UdsResult, { kind: 'data' }>, raw: string[]) {
+  if (r.kind === 'rejected') return { status: 'rejected' as const, code: r.code, raw };
+  if (r.kind === 'broken') return { status: 'error' as const, detail: r.reason, raw };
+  const err = raw.find((l) => ADAPTER_ERRORS.test(l));
+  return err
+    ? { status: 'error' as const, detail: err, raw }
+    : { status: 'silent' as const, detail: 'Keine Antwort', raw };
+}
+
 /**
- * Spricht mit dem ELM327. Öffentlich gibt es nur read(): gesendet werden
- * ausschließlich Leseabfragen (Dienst 22) aus dem Katalog.
+ * Spricht mit dem ELM327. Öffentlich gibt es nur read() und readFaults(): gesendet werden
+ * ausschließlich Leseabfragen aus dem Katalog (Dienst 22) und das Auflisten von Fehlern (Dienst 19).
  */
 export class Elm {
   version = '';
@@ -114,7 +129,27 @@ export class Elm {
 
   read(ecu: string, did: string): Promise<ReadResult> {
     const cmd = command(ecu, did);
-    const run = this.queue.then(() => this.readNow(cmd));
+    return this.enqueue(() => this.readNow(cmd));
+  }
+
+  readFaults(ecu: string): Promise<FaultResult> {
+    if (!/^[0-9A-F]{2}$/.test(ecu)) throw new Error(`Ungültige Adresse ${ecu}`);
+    return this.enqueue(async () => {
+      const { result: r, raw } = await this.request(ecu, FAULT_REQUEST, '5902');
+      return r.kind === 'data' ? { status: 'ok', faults: decodeFaults(r.data), raw } : failure(r, raw);
+    });
+  }
+
+  /** Kurz warten beim Suchen, sonst dauert jede unbelegte Adresse 0,6 Sekunden. */
+  setFast(on: boolean): Promise<void> {
+    const normal = this.variant.setup.find((c) => c.startsWith('ATST')) ?? 'ATST96';
+    return this.enqueue(async () => {
+      await this.send(on ? 'ATST32' : normal);
+    });
+  }
+
+  private enqueue<T>(job: () => Promise<T>): Promise<T> {
+    const run = this.queue.then(job);
     this.queue = run.catch(() => undefined);
     return run;
   }
@@ -149,33 +184,31 @@ export class Elm {
   }
 
   private async readNow(cmd: Command): Promise<ReadResult> {
+    const { result: r, raw } = await this.request(cmd.ecu, `22${cmd.did}`, `62${cmd.did}`);
+    return r.kind === 'data' ? { status: 'ok', values: decodeCommand(cmd, r.data), raw } : failure(r, raw);
+  }
+
+  private async request(ecu: string, uds: string, positive: string): Promise<{ result: UdsResult; raw: string[] }> {
     const v = this.variant;
     let raw: string[] = [];
     try {
-      if (this.ecu !== cmd.ecu) {
+      if (this.ecu !== ecu) {
         this.ecu = '';
-        for (const c of [`ATCRA6${cmd.ecu}`, ...v.select(cmd.ecu)]) {
+        for (const c of [`ATCRA6${ecu}`, ...v.select(ecu)]) {
           const lines = await this.send(c);
-          if (!lines.includes('OK')) return { status: 'error', detail: `Dongle kennt ${c} nicht`, raw: lines };
+          if (!lines.includes('OK')) return { result: { kind: 'broken', reason: `Dongle kennt ${c} nicht` }, raw: lines };
         }
-        this.ecu = cmd.ecu;
+        this.ecu = ecu;
       }
-      raw = await this.send(v.request(cmd.ecu, cmd.did));
-      if (v.ack && raw.some((l) => l.startsWith(`6${cmd.ecu}F11`))) {
-        raw = [...raw, ...(await this.send(v.ack(cmd.ecu)))];
+      raw = await this.send(v.request(ecu, uds));
+      if (v.ack && raw.some((l) => l.startsWith(`6${ecu}F11`))) {
+        raw = [...raw, ...(await this.send(v.ack(ecu)))];
       }
     } catch (e) {
       if (this.lost) throw e;
-      return { status: 'error', detail: (e as Error).message, raw };
+      return { result: { kind: 'broken', reason: (e as Error).message }, raw };
     }
-    const r = parseReadResponse(raw, cmd.ecu, cmd.did);
-    if (r.kind === 'data') return { status: 'ok', values: decodeCommand(cmd, r.data), raw };
-    if (r.kind === 'rejected') return { status: 'rejected', code: r.code, raw };
-    if (r.kind === 'broken') return { status: 'error', detail: r.reason, raw };
-    const err = raw.find((l) => ADAPTER_ERRORS.test(l));
-    return err
-      ? { status: 'error', detail: err, raw }
-      : { status: 'silent', detail: 'Keine Antwort', raw };
+    return { result: parseResponse(raw, ecu, positive), raw };
   }
 
   private async expectOk(cmd: string): Promise<void> {

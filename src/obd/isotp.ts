@@ -10,7 +10,10 @@ const hex = (s: string) => Uint8Array.from(s.match(/../g) ?? [], (b) => parseInt
  * Setzt CAN-Zeilen (Header an, Leerzeichen aus) zu einer UDS-Antwort zusammen.
  * BMW nutzt erweiterte Adressierung: 607 F1 <PCI> <Daten…>, F1 ist die Testeradresse.
  */
-export function parseReadResponse(lines: string[], ecu: string, did: string): UdsResult {
+export const parseReadResponse = (lines: string[], ecu: string, did: string) => parseResponse(lines, ecu, `62${did}`);
+
+/** positive ist der Anfang einer gültigen Antwort, etwa 62E5CE. Zurück kommt, was danach steht. */
+export function parseResponse(lines: string[], ecu: string, positive: string): UdsResult {
   const prefix = `6${ecu}F1`;
   const frames = lines
     .map((l) => l.replace(/\s/g, '').toUpperCase())
@@ -45,13 +48,14 @@ export function parseReadResponse(lines: string[], ecu: string, did: string): Ud
     }
   }
 
-  const d = hex(did);
+  const want = hex(positive);
+  const service = want[0] - 0x40;
   let rejected: number | null = null;
   let latest: Uint8Array | null = null;
   for (const m of messages) {
-    if (m[0] === 0x62 && m[1] === d[0] && m[2] === d[1]) latest = m.slice(3);
+    if (want.every((b, i) => m[i] === b)) latest = m.slice(want.length);
     // 0x78 heißt „Antwort folgt“ und ist keine Absage.
-    if (m[0] === 0x7f && m[1] === 0x22 && m[2] !== 0x78) rejected = m[2];
+    if (m[0] === 0x7f && m[1] === service && m[2] !== 0x78) rejected = m[2];
   }
   // Stehen mehrere Antworten im Puffer, zählt die neueste.
   if (latest) return { kind: 'data', data: latest };

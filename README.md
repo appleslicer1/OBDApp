@@ -1,6 +1,6 @@
 # i4 Monitor
 
-Liest Daten eines BMW i4 über einen Vgate iCar Pro BLE 4.0 aus. Die App sendet nur Leseabfragen (UDS-Dienst 22) aus einem festen Katalog.
+Liest Daten eines BMW i4 über einen Vgate iCar Pro BLE 4.0 aus. Die App liest nur: Werte aus einem festen Katalog (UDS-Dienst 22) und die Liste gespeicherter Fehler (Dienst 19). Löschen und Schreiben sind nicht eingebaut.
 
 | Ziel | Funktion |
 |---|---|

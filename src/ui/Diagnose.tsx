@@ -2,6 +2,7 @@ import { Clipboard } from '@capacitor/clipboard';
 import { useEffect, useRef, useState } from 'react';
 import { COMMANDS, DATA_SOURCE, ECU_NAMES, keyOf, type Command } from '../obd/catalog';
 import type { Elm, ReadResult } from '../obd/elm';
+import { Faults, type FaultResults } from './Faults';
 import { format, label } from './labels';
 
 export type Results = Record<string, ReadResult>;
@@ -10,12 +11,12 @@ const STATUS = {
   ok: 'Wert da', rejected: 'Vom Auto abgelehnt', silent: 'Keine Antwort', error: 'Fehler',
 } as const;
 
-export function report(elm: Elm, source: string, results: Results, log: string[] = []): string {
+export function report(elm: Elm, source: string, results: Results, faults: FaultResults, log: string[] = []): string {
   return JSON.stringify({
     created: new Date().toISOString(), source, adapter: elm.version, variant: elm.variant.name, longReplies: elm.longReplies,
     catalog: DATA_SOURCE.commit,
     results: COMMANDS.filter((c) => results[keyOf(c)]).map((c) => ({ ecu: c.ecu, did: c.did, ...results[keyOf(c)] })),
-    log,
+    faults, log,
   }, null, 1);
 }
 
@@ -42,10 +43,12 @@ function Entry({ cmd, result }: { cmd: Command; result: ReadResult }) {
   );
 }
 
-interface Props { elm: Elm; source: string; log?: string[]; results: Results; onResults: (r: Results) => void }
+interface Props { elm: Elm; source: string; log?: string[]; results: Results; onResults: (r: Results) => void;
+  faults: FaultResults; onFaults: (f: FaultResults) => void }
 
-export function Diagnose({ elm, source, log, results, onResults }: Props) {
+export function Diagnose({ elm, source, log, results, onResults, faults, onFaults }: Props) {
   const [running, setRunning] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const [message, setMessage] = useState('');
   const active = useRef(false);
   useEffect(() => () => { active.current = false; }, []);
@@ -74,7 +77,7 @@ export function Diagnose({ elm, source, log, results, onResults }: Props) {
 
   async function copy() {
     try {
-      await Clipboard.write({ string: report(elm, source, results, log) });
+      await Clipboard.write({ string: report(elm, source, results, faults, log) });
       setMessage('Bericht kopiert');
     } catch {
       setMessage('Kopieren hat nicht geklappt. Erlaube den Zugriff auf die Zwischenablage.');
@@ -83,7 +86,8 @@ export function Diagnose({ elm, source, log, results, onResults }: Props) {
 
   return (
     <main>
-      <h1>Was liefert dein i4?</h1>
+      <Faults elm={elm} results={faults} onResults={onFaults} disabled={running} onRunning={setScanning} />
+      <h1>Welche Werte liefert dein i4?</h1>
       <p>Der Test fragt {COMMANDS.length} Datenblöcke nacheinander ab. Er liest nur und verändert nichts am Auto.</p>
       {!elm.longReplies && (
         <p className="notice">Der Dongle liefert bisher nur kurze Antworten vollständig. Starte den Test trotzdem und kopiere den Bericht, er zeigt, woran es liegt.</p>
@@ -91,8 +95,8 @@ export function Diagnose({ elm, source, log, results, onResults }: Props) {
       <div className="actions">
         {running
           ? <button onClick={() => { active.current = false; }}>Test abbrechen</button>
-          : <button className="primary" onClick={run}>{done ? 'Test wiederholen' : 'Test starten'}</button>}
-        {!running && done > 0 && <button onClick={copy}>Bericht kopieren</button>}
+          : <button className="primary" disabled={scanning} onClick={run}>{done ? 'Test wiederholen' : 'Test starten'}</button>}
+        {!running && !scanning && (done > 0 || Object.keys(faults).length > 0) && <button onClick={copy}>Bericht kopieren</button>}
       </div>
       <p role="status">{message}</p>
       {(running || done > 0) && (

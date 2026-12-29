@@ -7,6 +7,7 @@ import { DemoTransport } from '../obd/demo';
 import { Elm } from '../obd/elm';
 import type { Transport } from '../obd/transport';
 import { Diagnose, type Results } from './Diagnose';
+import type { FaultResults } from './Faults';
 import { Live } from './Live';
 import { Charging } from './Charging';
 import { Tyres } from './Tyres';
@@ -36,6 +37,7 @@ export function App() {
   const [tab, setTab] = useState<Tab>('live');
   const live = useLive(session?.elm ?? null, tab, session?.demo ?? false);
   const [results, setResults] = useState<Results>({});
+  const [faults, setFaults] = useState<FaultResults>({});
 
   async function start(demo: boolean) {
     setBusy(true);
@@ -51,6 +53,7 @@ export function App() {
         setError('Die Verbindung zum Dongle ist abgerissen. Verbinde dich erneut.');
       });
       setResults({});
+      setFaults({});
       setTab('live');
       setSession({ elm, transport, demo });
     } catch (e) {
@@ -122,7 +125,8 @@ export function App() {
       {tab === 'laden' && <Charging values={live.values} session={live.charge} demo={session.demo} />}
       {tab === 'reifen' && <Tyres values={live.values} />}
       {tab === 'diagnose' && (
-        <Diagnose elm={session.elm} source={session.demo ? 'demo' : 'auto'} log={session.transport.log} results={results} onResults={setResults} />
+        <Diagnose elm={session.elm} source={session.demo ? 'demo' : 'auto'} log={session.transport.log} results={results} onResults={setResults}
+          faults={faults} onFaults={setFaults} />
       )}
       <nav aria-label="Ansichten">
         {(Object.keys(TABS) as Tab[]).map((t) => (
