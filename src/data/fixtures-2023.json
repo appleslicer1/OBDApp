@@ -1,0 +1,1918 @@
+{
+ "source": "https://github.com/OBDb/bmw-i4",
+ "commit": "7e9e44a0faab782a2b364a0d038dcfddcf7f01fa",
+ "license": "CC BY-SA 4.0",
+ "cases": [
+  {
+   "ecu": "07",
+   "did": "DDBC",
+   "response": [
+    "607F1100962DDBC0000",
+    "607F12100000000FFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_SOC_6F1": 0,
+    "I4_HVBAT_SOC_MAX": 0,
+    "I4_HVBAT_SOC_MIN": 0
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "DDC0",
+   "response": [
+    "607F1100A62DDC005BD",
+    "607F121064505E501FF"
+   ],
+   "expected": {
+    "I4_HVBAT_CT_MAX": 16.05,
+    "I4_HVBAT_CT_MIN": 14.69,
+    "I4_HVBAT_T": 15.09
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "DDC0",
+   "response": [
+    "607F1100A62DDC005D1",
+    "607F121066005FF01FF"
+   ],
+   "expected": {
+    "I4_HVBAT_CT_MAX": 16.32,
+    "I4_HVBAT_CT_MIN": 14.89,
+    "I4_HVBAT_T": 15.35
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "DDC0",
+   "response": [
+    "607F1100A62DDC005D7",
+    "607F121065B060001FF"
+   ],
+   "expected": {
+    "I4_HVBAT_CT_MAX": 16.27,
+    "I4_HVBAT_CT_MIN": 14.95,
+    "I4_HVBAT_T": 15.36
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "DDC0",
+   "response": [
+    "607F1100A62DDC005DA",
+    "607F121065E060301FF"
+   ],
+   "expected": {
+    "I4_HVBAT_CT_MAX": 16.3,
+    "I4_HVBAT_CT_MIN": 14.98,
+    "I4_HVBAT_T": 15.39
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "DDC0",
+   "response": [
+    "607F1100A62DDC00653",
+    "607F12106E0068C01FF"
+   ],
+   "expected": {
+    "I4_HVBAT_CT_MAX": 17.6,
+    "I4_HVBAT_CT_MIN": 16.19,
+    "I4_HVBAT_T": 16.76
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "DDC0",
+   "response": [
+    "607F1100A62DDC006C8",
+    "607F1210765070D01FF"
+   ],
+   "expected": {
+    "I4_HVBAT_CT_MAX": 18.93,
+    "I4_HVBAT_CT_MIN": 17.36,
+    "I4_HVBAT_T": 18.05
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "DDC0",
+   "response": [
+    "607F1100A62DDC006F5",
+    "607F1210764072101FF"
+   ],
+   "expected": {
+    "I4_HVBAT_CT_MAX": 18.92,
+    "I4_HVBAT_CT_MIN": 17.81,
+    "I4_HVBAT_T": 18.25
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "DDC0",
+   "response": [
+    "607F1100A62DDC006FF",
+    "607F1210766072501FF"
+   ],
+   "expected": {
+    "I4_HVBAT_CT_MAX": 18.94,
+    "I4_HVBAT_CT_MIN": 17.91,
+    "I4_HVBAT_T": 18.29
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "DDC0",
+   "response": [
+    "607F1100A62DDC00701",
+    "607F1210766072701FF"
+   ],
+   "expected": {
+    "I4_HVBAT_CT_MAX": 18.94,
+    "I4_HVBAT_CT_MIN": 17.93,
+    "I4_HVBAT_T": 18.31
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "DDC0",
+   "response": [
+    "607F1100A62DDC00709",
+    "607F121076A072D01FF"
+   ],
+   "expected": {
+    "I4_HVBAT_CT_MAX": 18.98,
+    "I4_HVBAT_CT_MIN": 18.01,
+    "I4_HVBAT_T": 18.37
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E54D",
+   "response": [
+    "607F10562E54D8F03"
+   ],
+   "expected": {
+    "I4_HVBAT_V": 366.11
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E54D",
+   "response": [
+    "607F10562E54D9300"
+   ],
+   "expected": {
+    "I4_HVBAT_V": 376.32
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E54D",
+   "response": [
+    "607F10562E54D9DFF"
+   ],
+   "expected": {
+    "I4_HVBAT_V": 404.47
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E54D",
+   "response": [
+    "607F10562E54DADA2"
+   ],
+   "expected": {
+    "I4_HVBAT_V": 444.5
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E54D",
+   "response": [
+    "607F1100962DDBC0000",
+    "607F12100000000FFFF",
+    "607F1100962E5CE0A49",
+    "607F1210A150A91FFFF",
+    "607F1100762E5C718E8",
+    "607F1212F70FFFFFFFF",
+    "607F10562E54D956C",
+    "607F10562E54D9574"
+   ],
+   "expected": {
+    "I4_HVBAT_V": 382.6
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E561",
+   "response": [
+    "607F1100762E5610000",
+    "607F1210000FFFFFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_CURRENT": 0
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E561",
+   "response": [
+    "607F1100762E5610000",
+    "607F121000FFFFFFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_CURRENT": -0.15
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E561",
+   "response": [
+    "607F1100762E561FFFF",
+    "607F1217378FFFFFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_CURRENT": -295.6
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E561",
+   "response": [
+    "607F1100762E561FFFF",
+    "607F121F011FFFFFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_CURRENT": 40.79
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E561",
+   "response": [
+    "607F1100762E561FFFF",
+    "607F121FFF7FFFFFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_CURRENT": 0.09
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5C7",
+   "response": [
+    "607F1100762E5C718E6",
+    "607F1212F70FFFFFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_E_CAP": 71.44,
+    "I4_HVBAT_E_STORED": 13.74
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5C7",
+   "response": [
+    "607F1100762E5C71A68",
+    "607F1212F8FFFFFFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_E_CAP": 71.75,
+    "I4_HVBAT_E_STORED": 17.6
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5C7",
+   "response": [
+    "607F1100762E5C71BFF",
+    "607F1212FB1FFFFFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_E_CAP": 72.09,
+    "I4_HVBAT_E_STORED": 21.67
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5C7",
+   "response": [
+    "607F1100762E5C71C57",
+    "607F1212FF6FFFFFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_E_CAP": 72.78,
+    "I4_HVBAT_E_STORED": 22.55
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5C7",
+   "response": [
+    "607F1100762E5C71D42",
+    "607F1213000FFFFFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_E_CAP": 72.88,
+    "I4_HVBAT_E_STORED": 24.9
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5C7",
+   "response": [
+    "607F1100762E5C72200",
+    "607F1213082FFFFFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_E_CAP": 74.18,
+    "I4_HVBAT_E_STORED": 37.04
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5C7",
+   "response": [
+    "607F1100762E5C72B09",
+    "607F1212D10FFFFFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_E_CAP": 65.36,
+    "I4_HVBAT_E_STORED": 60.17
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5CE",
+   "response": [
+    "607F1100962E5CE0A46",
+    "607F1210A120A8EFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_C_SOC_MAX": 27.02,
+    "I4_HVBAT_C_SOC_MIN": 25.78,
+    "I4_HVBAT_SOC": 26.3
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5CE",
+   "response": [
+    "607F1100962E5CE0A7A",
+    "607F1210A450AC0FFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_C_SOC_MAX": 27.52,
+    "I4_HVBAT_C_SOC_MIN": 26.29,
+    "I4_HVBAT_SOC": 26.82
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5CE",
+   "response": [
+    "607F1100962E5CE0AFE",
+    "607F1210ACB0B42FFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_C_SOC_MAX": 28.82,
+    "I4_HVBAT_C_SOC_MIN": 27.63,
+    "I4_HVBAT_SOC": 28.14
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5CE",
+   "response": [
+    "607F1100962E5CE0B63",
+    "607F1210B300BA4FFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_C_SOC_MAX": 29.8,
+    "I4_HVBAT_C_SOC_MIN": 28.64,
+    "I4_HVBAT_SOC": 29.15
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5CE",
+   "response": [
+    "607F1100962E5CE0D8A",
+    "607F1210D5C0DBFFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_C_SOC_MAX": 35.19,
+    "I4_HVBAT_C_SOC_MIN": 34.2,
+    "I4_HVBAT_SOC": 34.66
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5CE",
+   "response": [
+    "607F1100962E5CE0E04",
+    "607F1210DD70E36FFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_C_SOC_MAX": 36.38,
+    "I4_HVBAT_C_SOC_MIN": 35.43,
+    "I4_HVBAT_SOC": 35.88
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5CE",
+   "response": [
+    "607F1100962E5CE0ED4",
+    "607F1210EAA0EF9FFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_C_SOC_MAX": 38.33,
+    "I4_HVBAT_C_SOC_MIN": 37.54,
+    "I4_HVBAT_SOC": 37.96
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5CE",
+   "response": [
+    "607F1100962E5CE2013",
+    "607F1211FFA202AFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_C_SOC_MAX": 82.34,
+    "I4_HVBAT_C_SOC_MIN": 81.86,
+    "I4_HVBAT_SOC": 82.11
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5CE",
+   "response": [
+    "607F1100962E5CE2021",
+    "607F12120082038FFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_C_SOC_MAX": 82.48,
+    "I4_HVBAT_C_SOC_MIN": 82,
+    "I4_HVBAT_SOC": 82.25
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5CE",
+   "response": [
+    "607F1100962E5CE239E",
+    "607F121237F23D7FFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_C_SOC_MAX": 91.75,
+    "I4_HVBAT_C_SOC_MIN": 90.87,
+    "I4_HVBAT_SOC": 91.18
+   }
+  },
+  {
+   "ecu": "07",
+   "did": "E5CE",
+   "response": [
+    "607F1100962E5CE2464",
+    "607F1212459246CFFFF"
+   ],
+   "expected": {
+    "I4_HVBAT_C_SOC_MAX": 93.24,
+    "I4_HVBAT_C_SOC_MIN": 93.05,
+    "I4_HVBAT_SOC": 93.16
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DBE4",
+   "response": [
+    "629F1101662DBE40000",
+    "629F121000000000000",
+    "629F122000000000000",
+    "629F1230064646464FF"
+   ],
+   "expected": {
+    "I4_FL_SPD": 0,
+    "I4_FR_SPD": 0,
+    "I4_RL_SPD": 0,
+    "I4_RR_SPD": 0
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DBE4",
+   "response": [
+    "629F1101662DBE40000",
+    "629F121000000000000",
+    "629F122000003030303",
+    "629F1230064646464FF"
+   ],
+   "expected": {
+    "I4_FL_SPD": 0,
+    "I4_FR_SPD": 0,
+    "I4_RL_SPD": 0,
+    "I4_RR_SPD": 0
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DBE4",
+   "response": [
+    "629F1101662DBE403B1",
+    "629F12103B2039B03A4",
+    "629F12203A501010101",
+    "629F1230164646464FF"
+   ],
+   "expected": {
+    "I4_FL_SPD": 9.45,
+    "I4_FR_SPD": 9.46,
+    "I4_RL_SPD": 9.23,
+    "I4_RR_SPD": 9.32
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DBE4",
+   "response": [
+    "629F1101662DBE40C38",
+    "629F1210C380C140C1F",
+    "629F1220C3801010101",
+    "629F1230164646464FF"
+   ],
+   "expected": {
+    "I4_FL_SPD": 31.28,
+    "I4_FR_SPD": 31.28,
+    "I4_RL_SPD": 30.92,
+    "I4_RR_SPD": 31.03
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DBE4",
+   "response": [
+    "629F1101662DBE40FD7",
+    "629F1210FE80FC30FE3",
+    "629F1220FE201010101",
+    "629F1230164646464FF"
+   ],
+   "expected": {
+    "I4_FL_SPD": 40.55,
+    "I4_FR_SPD": 40.72,
+    "I4_RL_SPD": 40.35,
+    "I4_RR_SPD": 40.67
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DBE4",
+   "response": [
+    "629F1101662DBE412EF",
+    "629F12112F312CF12DD",
+    "629F12212E301010101",
+    "629F1230164646464FF"
+   ],
+   "expected": {
+    "I4_FL_SPD": 48.47,
+    "I4_FR_SPD": 48.51,
+    "I4_RL_SPD": 48.15,
+    "I4_RR_SPD": 48.29
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DBE4",
+   "response": [
+    "629F1101662DBE42058",
+    "629F121207820262043",
+    "629F122207601010101",
+    "629F1230164646464FF"
+   ],
+   "expected": {
+    "I4_FL_SPD": 82.8,
+    "I4_FR_SPD": 83.12,
+    "I4_RL_SPD": 82.3,
+    "I4_RR_SPD": 82.59
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DBE4",
+   "response": [
+    "629F1101662DBE42612",
+    "629F121263225E525E3",
+    "629F12225FA01010101",
+    "629F1230164646464FF"
+   ],
+   "expected": {
+    "I4_FL_SPD": 97.46,
+    "I4_FR_SPD": 97.78,
+    "I4_RL_SPD": 97.01,
+    "I4_RR_SPD": 96.99
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DBE4",
+   "response": [
+    "629F1101662DBE428FF",
+    "629F121290328AA28AE",
+    "629F12228CA01010101",
+    "629F1230164646464FF"
+   ],
+   "expected": {
+    "I4_FL_SPD": 104.95,
+    "I4_FR_SPD": 104.99,
+    "I4_RL_SPD": 104.1,
+    "I4_RR_SPD": 104.14
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DBE4",
+   "response": [
+    "629F1101662DBE42AE6",
+    "629F1212AEF2A8E2AA4",
+    "629F1222AE601010101",
+    "629F1230164646464FF"
+   ],
+   "expected": {
+    "I4_FL_SPD": 109.82,
+    "I4_FR_SPD": 109.91,
+    "I4_RL_SPD": 108.94,
+    "I4_RR_SPD": 109.16
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DBE4",
+   "response": [
+    "629F1101662DBE42F75",
+    "629F1212F792F042F24",
+    "629F1222F5D01010101",
+    "629F1230164646464FF"
+   ],
+   "expected": {
+    "I4_FL_SPD": 121.49,
+    "I4_FR_SPD": 121.53,
+    "I4_RL_SPD": 120.36,
+    "I4_RR_SPD": 120.68
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC98",
+   "response": [
+    "629F1101B62DC982366",
+    "629F12186EFD009AB40",
+    "629F1220A41FFFF6400",
+    "629F1233D0050000000",
+    "629F12400020603FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FL": 80,
+    "I4_TPMS_POS_FL": 208,
+    "I4_TPMS_RX_FL": 100,
+    "I4_TP_FL": 2.475,
+    "I4_TP_SET_FL": 2.625,
+    "I4_TT_FL": 64
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC98",
+   "response": [
+    "629F1101B62DC982366",
+    "629F12186EFD00A0F45",
+    "629F1220A8CFFFF6400",
+    "629F123290050000000",
+    "629F12400020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FL": 80,
+    "I4_TPMS_POS_FL": 208,
+    "I4_TPMS_RX_FL": 100,
+    "I4_TP_FL": 2.575,
+    "I4_TP_SET_FL": 2.7,
+    "I4_TT_FL": 69
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC98",
+   "response": [
+    "629F1101B62DC98237A",
+    "629F121C107D1094743",
+    "629F1220992FFFF6400",
+    "629F123390050000000",
+    "629F12401020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FL": 80,
+    "I4_TPMS_POS_FL": 209,
+    "I4_TPMS_RX_FL": 100,
+    "I4_TP_FL": 2.375,
+    "I4_TP_SET_FL": 2.45,
+    "I4_TT_FL": 67
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC98",
+   "response": [
+    "629F1101B62DC98237A",
+    "629F121C107D1096038",
+    "629F1220915FFFF6400",
+    "629F123120050000000",
+    "629F12400020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FL": 80,
+    "I4_TPMS_POS_FL": 209,
+    "I4_TPMS_RX_FL": 100,
+    "I4_TP_FL": 2.4,
+    "I4_TP_SET_FL": 2.325,
+    "I4_TT_FL": 56
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC98",
+   "response": [
+    "629F1101B62DC98237A",
+    "629F121C107D1096044",
+    "629F1220992FFFF6400",
+    "629F123200050000000",
+    "629F12400020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FL": 80,
+    "I4_TPMS_POS_FL": 209,
+    "I4_TPMS_RX_FL": 100,
+    "I4_TP_FL": 2.4,
+    "I4_TP_SET_FL": 2.45,
+    "I4_TT_FL": 68
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC98",
+   "response": [
+    "629F1101B62DC98237A",
+    "629F121C107D1097938",
+    "629F1220915FFFF6400",
+    "629F1232F0050000000",
+    "629F12400020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FL": 80,
+    "I4_TPMS_POS_FL": 209,
+    "I4_TPMS_RX_FL": 100,
+    "I4_TP_FL": 2.425,
+    "I4_TP_SET_FL": 2.325,
+    "I4_TT_FL": 56
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC98",
+   "response": [
+    "629F1101B62DC98237A",
+    "629F121C107D1097938",
+    "629F1220915FFFF6400",
+    "629F123600050000000",
+    "629F12400020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FL": 80,
+    "I4_TPMS_POS_FL": 209,
+    "I4_TPMS_RX_FL": 100,
+    "I4_TP_FL": 2.425,
+    "I4_TP_SET_FL": 2.325,
+    "I4_TT_FL": 56
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC98",
+   "response": [
+    "629F1101B62DC98237A",
+    "629F121C107D109AB3F",
+    "629F1220979FFFF6400",
+    "629F1232A0050000000",
+    "629F12401020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FL": 80,
+    "I4_TPMS_POS_FL": 209,
+    "I4_TPMS_RX_FL": 100,
+    "I4_TP_FL": 2.475,
+    "I4_TP_SET_FL": 2.425,
+    "I4_TT_FL": 63
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC98",
+   "response": [
+    "629F1101B62DC98237A",
+    "629F121C107D109DD4B",
+    "629F12209F6FFFF6400",
+    "629F1230E0050000000",
+    "629F12400020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FL": 80,
+    "I4_TPMS_POS_FL": 209,
+    "I4_TPMS_RX_FL": 100,
+    "I4_TP_FL": 2.525,
+    "I4_TP_SET_FL": 2.55,
+    "I4_TT_FL": 75
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC98",
+   "response": [
+    "629F1101B62DC98237A",
+    "629F121C107D109DD4D",
+    "629F1220A0FFFFF6400",
+    "629F123260050000000",
+    "629F12400020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FL": 80,
+    "I4_TPMS_POS_FL": 209,
+    "I4_TPMS_RX_FL": 100,
+    "I4_TP_FL": 2.525,
+    "I4_TP_SET_FL": 2.575,
+    "I4_TT_FL": 77
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC98",
+   "response": [
+    "629F1101B62DC98237A",
+    "629F121C107D10A734C",
+    "629F1220A0FFFFF6400",
+    "629F1232A0050000000",
+    "629F12408020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FL": 80,
+    "I4_TPMS_POS_FL": 209,
+    "I4_TPMS_RX_FL": 100,
+    "I4_TP_FL": 2.675,
+    "I4_TP_SET_FL": 2.575,
+    "I4_TT_FL": 76
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC98",
+   "response": [
+    "629F1101B62DC98237A",
+    "629F121C107D10B0953",
+    "629F1220A5AFFFF6400",
+    "629F123200050000000",
+    "629F12400020303FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FL": 80,
+    "I4_TPMS_POS_FL": 209,
+    "I4_TPMS_RX_FL": 100,
+    "I4_TP_FL": 2.825,
+    "I4_TP_SET_FL": 2.65,
+    "I4_TT_FL": 83
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC99",
+   "response": [
+    "629F1101B62DC992366",
+    "629F1218569D30B5441",
+    "629F1220BEAFF276400",
+    "629F123790050000000",
+    "629F12400020603FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FR": 80,
+    "I4_TPMS_POS_FR": 211,
+    "I4_TPMS_RX_FR": 100,
+    "I4_TP_FR": 2.9,
+    "I4_TP_SET_FR": 3.05,
+    "I4_TT_FR": 65
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC99",
+   "response": [
+    "629F1101B62DC992366",
+    "629F1218569D30BB845",
+    "629F1220C35FF276400",
+    "629F123570050000000",
+    "629F12401020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FR": 80,
+    "I4_TPMS_POS_FR": 211,
+    "I4_TPMS_RX_FR": 100,
+    "I4_TP_FR": 3,
+    "I4_TP_SET_FR": 3.125,
+    "I4_TT_FR": 69
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC99",
+   "response": [
+    "629F1101B62DC99237A",
+    "629F121C1DED0094743",
+    "629F12209DDFFE96400",
+    "629F1233C0050000000",
+    "629F12401020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FR": 80,
+    "I4_TPMS_POS_FR": 208,
+    "I4_TPMS_RX_FR": 100,
+    "I4_TP_FR": 2.375,
+    "I4_TP_SET_FR": 2.525,
+    "I4_TT_FR": 67
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC99",
+   "response": [
+    "629F1101B62DC99237A",
+    "629F121C1DED0096043",
+    "629F12209DDFFE96400",
+    "629F1232D0050000000",
+    "629F12403020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FR": 80,
+    "I4_TPMS_POS_FR": 208,
+    "I4_TPMS_RX_FR": 100,
+    "I4_TP_FR": 2.4,
+    "I4_TP_SET_FR": 2.525,
+    "I4_TT_FR": 67
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC99",
+   "response": [
+    "629F1101B62DC99237A",
+    "629F121C1DED0096043",
+    "629F12209DDFFE96400",
+    "629F123300050000000",
+    "629F12401020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FR": 80,
+    "I4_TPMS_POS_FR": 208,
+    "I4_TPMS_RX_FR": 100,
+    "I4_TP_FR": 2.4,
+    "I4_TP_SET_FR": 2.525,
+    "I4_TT_FR": 67
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC99",
+   "response": [
+    "629F1101B62DC99237A",
+    "629F121C1DED0096044",
+    "629F12209F6FFE96400",
+    "629F1231E0050000000",
+    "629F12400020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FR": 80,
+    "I4_TPMS_POS_FR": 208,
+    "I4_TPMS_RX_FR": 100,
+    "I4_TP_FR": 2.4,
+    "I4_TP_SET_FR": 2.55,
+    "I4_TT_FR": 68
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC99",
+   "response": [
+    "629F1101B62DC99237A",
+    "629F121C1DED0099238",
+    "629F1220960FFE96400",
+    "629F1232F0050000000",
+    "629F12400020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FR": 80,
+    "I4_TPMS_POS_FR": 208,
+    "I4_TPMS_RX_FR": 100,
+    "I4_TP_FR": 2.45,
+    "I4_TP_SET_FR": 2.4,
+    "I4_TT_FR": 56
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC99",
+   "response": [
+    "629F1101B62DC99237A",
+    "629F121C1DED009C447",
+    "629F1220A0FFFE96400",
+    "629F123250050000000",
+    "629F12402020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FR": 80,
+    "I4_TPMS_POS_FR": 208,
+    "I4_TPMS_RX_FR": 100,
+    "I4_TP_FR": 2.5,
+    "I4_TP_SET_FR": 2.575,
+    "I4_TT_FR": 71
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC99",
+   "response": [
+    "629F1101B62DC99237A",
+    "629F121C1DED009DD40",
+    "629F12209C4FFE96400",
+    "629F1232F0050000000",
+    "629F12401020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FR": 80,
+    "I4_TPMS_POS_FR": 208,
+    "I4_TPMS_RX_FR": 100,
+    "I4_TP_FR": 2.525,
+    "I4_TP_SET_FR": 2.5,
+    "I4_TT_FR": 64
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC99",
+   "response": [
+    "629F1101B62DC99237A",
+    "629F121C1DED009F63F",
+    "629F12209C4FFE96400",
+    "629F1231F0050000000",
+    "629F12401020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FR": 80,
+    "I4_TPMS_POS_FR": 208,
+    "I4_TPMS_RX_FR": 100,
+    "I4_TP_FR": 2.55,
+    "I4_TP_SET_FR": 2.5,
+    "I4_TT_FR": 63
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC99",
+   "response": [
+    "629F1101B62DC99237A",
+    "629F121C1DED00A0F40",
+    "629F12209C4FFE96400",
+    "629F1230D0050000000",
+    "629F12403020303FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FR": 80,
+    "I4_TPMS_POS_FR": 208,
+    "I4_TPMS_RX_FR": 100,
+    "I4_TP_FR": 2.575,
+    "I4_TP_SET_FR": 2.5,
+    "I4_TT_FR": 64
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC99",
+   "response": [
+    "629F1101B62DC99237A",
+    "629F121C1DED00A0F50",
+    "629F1220A73FFE96400",
+    "629F123330050000000",
+    "629F12400020303FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FR": 80,
+    "I4_TPMS_POS_FR": 208,
+    "I4_TPMS_RX_FR": 100,
+    "I4_TP_FR": 2.575,
+    "I4_TP_SET_FR": 2.675,
+    "I4_TT_FR": 80
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC99",
+   "response": [
+    "629F1101B62DC99237A",
+    "629F121C1DED00A4147",
+    "629F1220A28FFE96400",
+    "629F123FF0050000000",
+    "629F12401020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FR": 80,
+    "I4_TPMS_POS_FR": 208,
+    "I4_TPMS_RX_FR": 100,
+    "I4_TP_FR": 2.625,
+    "I4_TP_SET_FR": 2.6,
+    "I4_TT_FR": 71
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC99",
+   "response": [
+    "629F1101B62DC99237A",
+    "629F121C1DED00AF051",
+    "629F1220A8CFFE96400",
+    "629F1234C0050000000",
+    "629F12408020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_FR": 80,
+    "I4_TPMS_POS_FR": 208,
+    "I4_TPMS_RX_FR": 100,
+    "I4_TP_FR": 2.8,
+    "I4_TP_SET_FR": 2.7,
+    "I4_TT_FR": 81
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "response": [
+    "629F1101B62DC9A2366",
+    "629F12187F1D10A0F40",
+    "629F1220A41FF836400",
+    "629F1234D0050000000",
+    "629F12400020003FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RL": 80,
+    "I4_TPMS_POS_RL": 209,
+    "I4_TPMS_RX_RL": 100,
+    "I4_TP_RL": 2.575,
+    "I4_TP_SET_RL": 2.625,
+    "I4_TT_RL": 64
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "response": [
+    "629F1101B62DC9A237A",
+    "629F121CB7BD3073A3D",
+    "629F1220AF0FF3B6400",
+    "629F123690050000100",
+    "629F12400020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RL": 80,
+    "I4_TPMS_POS_RL": 211,
+    "I4_TPMS_RX_RL": 100,
+    "I4_TP_RL": 1.85,
+    "I4_TP_SET_RL": 2.8,
+    "I4_TT_RL": 61
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "response": [
+    "629F1101B62DC9A237A",
+    "629F121CB7BD307533E",
+    "629F1220B09FF3B6400",
+    "629F1234A0050000100",
+    "629F12400020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RL": 80,
+    "I4_TPMS_POS_RL": 211,
+    "I4_TPMS_RX_RL": 100,
+    "I4_TP_RL": 1.875,
+    "I4_TP_SET_RL": 2.825,
+    "I4_TT_RL": 62
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "response": [
+    "629F1101B62DC9A237A",
+    "629F121CB7BD307533F",
+    "629F1220B09FF3B6400",
+    "629F123620050000100",
+    "629F12403020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RL": 80,
+    "I4_TPMS_POS_RL": 211,
+    "I4_TPMS_RX_RL": 100,
+    "I4_TP_RL": 1.875,
+    "I4_TP_SET_RL": 2.825,
+    "I4_TT_RL": 63
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "response": [
+    "629F1101B62DC9A237A",
+    "629F121CB7BD3078540",
+    "629F1220B22FF3B6400",
+    "629F123500050000100",
+    "629F12403020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RL": 80,
+    "I4_TPMS_POS_RL": 211,
+    "I4_TPMS_RX_RL": 100,
+    "I4_TP_RL": 1.925,
+    "I4_TP_SET_RL": 2.85,
+    "I4_TT_RL": 64
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "response": [
+    "629F1101B62DC9A237A",
+    "629F121CB7BD307D038",
+    "629F1220ABEFF3B6400",
+    "629F1235D0050000100",
+    "629F12402020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RL": 80,
+    "I4_TPMS_POS_RL": 211,
+    "I4_TPMS_RX_RL": 100,
+    "I4_TP_RL": 2,
+    "I4_TP_SET_RL": 2.75,
+    "I4_TT_RL": 56
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "response": [
+    "629F1101B62DC9A237A",
+    "629F121CB7BD307D039",
+    "629F1220ABEFF3B6400",
+    "629F1234F0050000100",
+    "629F12400020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RL": 80,
+    "I4_TPMS_POS_RL": 211,
+    "I4_TPMS_RX_RL": 100,
+    "I4_TP_RL": 2,
+    "I4_TP_SET_RL": 2.75,
+    "I4_TT_RL": 57
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "response": [
+    "629F1101B62DC9A237A",
+    "629F121CB7BD307D048",
+    "629F1220B86FF3B6400",
+    "629F1231F0050000100",
+    "629F12400020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RL": 80,
+    "I4_TPMS_POS_RL": 211,
+    "I4_TPMS_RX_RL": 100,
+    "I4_TP_RL": 2,
+    "I4_TP_SET_RL": 2.95,
+    "I4_TT_RL": 72
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "response": [
+    "629F1101B62DC9A237A",
+    "629F121CB7BD307D04A",
+    "629F1220B9FFF3B6400",
+    "629F123670050000100",
+    "629F12400020303FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RL": 80,
+    "I4_TPMS_POS_RL": 211,
+    "I4_TPMS_RX_RL": 100,
+    "I4_TP_RL": 2,
+    "I4_TP_SET_RL": 2.975,
+    "I4_TT_RL": 74
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "response": [
+    "629F1101B62DC9A237A",
+    "629F121CB7BD3083438",
+    "629F1220ABEFF3B6400",
+    "629F123820050000100",
+    "629F12400020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RL": 80,
+    "I4_TPMS_POS_RL": 211,
+    "I4_TPMS_RX_RL": 100,
+    "I4_TP_RL": 2.1,
+    "I4_TP_SET_RL": 2.75,
+    "I4_TT_RL": 56
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "response": [
+    "629F1101B62DC9A237A",
+    "629F121CB7BD3087F50",
+    "629F1220BEAFF3B6400",
+    "629F123670050000100",
+    "629F12400020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RL": 80,
+    "I4_TPMS_POS_RL": 211,
+    "I4_TPMS_RX_RL": 100,
+    "I4_TP_RL": 2.175,
+    "I4_TP_SET_RL": 3.05,
+    "I4_TT_RL": 80
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "response": [
+    "629F1101B62DC9A237A",
+    "629F121CB7BD3089852",
+    "629F1220C1CFF3B6400",
+    "629F1234A0050000100",
+    "629F12401020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RL": 80,
+    "I4_TPMS_POS_RL": 211,
+    "I4_TPMS_RX_RL": 100,
+    "I4_TP_RL": 2.2,
+    "I4_TP_SET_RL": 3.1,
+    "I4_TT_RL": 82
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "response": [
+    "629F1101B62DC9A237A",
+    "629F121CB7BD308CA51",
+    "629F1220C03FF3B6400",
+    "629F123450050000100",
+    "629F12400020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RL": 80,
+    "I4_TPMS_POS_RL": 211,
+    "I4_TPMS_RX_RL": 100,
+    "I4_TP_RL": 2.25,
+    "I4_TP_SET_RL": 3.075,
+    "I4_TT_RL": 81
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "response": [
+    "629F1101B62DC9A237A",
+    "629F121CB7BD30AF04C",
+    "629F1220BB8FF3B6400",
+    "629F123680050000000",
+    "629F12407020303FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RL": 80,
+    "I4_TPMS_POS_RL": 211,
+    "I4_TPMS_RX_RL": 100,
+    "I4_TP_RL": 2.8,
+    "I4_TP_SET_RL": 3,
+    "I4_TT_RL": 76
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "response": [
+    "629F1101B62DC9A237A",
+    "629F121CB7BD30B8653",
+    "629F1220C1CFF3B6400",
+    "629F1236B0050000000",
+    "629F12401020303FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RL": 80,
+    "I4_TPMS_POS_RL": 211,
+    "I4_TPMS_RX_RL": 100,
+    "I4_TP_RL": 2.95,
+    "I4_TP_SET_RL": 3.1,
+    "I4_TT_RL": 83
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9B",
+   "response": [
+    "629F1101B62DC9B2366",
+    "629F1218741D20B5442",
+    "629F1220C03F0816400",
+    "629F123600050000000",
+    "629F12400020603FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RR": 80,
+    "I4_TPMS_POS_RR": 210,
+    "I4_TPMS_RX_RR": 100,
+    "I4_TP_RR": 2.9,
+    "I4_TP_SET_RR": 3.075,
+    "I4_TT_RR": 66
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9B",
+   "response": [
+    "629F1101B62DC9B2366",
+    "629F1218741D20BB846",
+    "629F1220C35F0816400",
+    "629F123460050000000",
+    "629F12400020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RR": 80,
+    "I4_TPMS_POS_RR": 210,
+    "I4_TPMS_RX_RR": 100,
+    "I4_TP_RR": 3,
+    "I4_TP_SET_RR": 3.125,
+    "I4_TT_RR": 70
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9B",
+   "response": [
+    "629F1101B62DC9B237A",
+    "629F121C9C2D20A7343",
+    "629F1220B3BEC7B6400",
+    "629F1234B0050000000",
+    "629F12400020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RR": 80,
+    "I4_TPMS_POS_RR": 210,
+    "I4_TPMS_RX_RR": 100,
+    "I4_TP_RR": 2.675,
+    "I4_TP_SET_RR": 2.875,
+    "I4_TT_RR": 67
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9B",
+   "response": [
+    "629F1101B62DC9B237A",
+    "629F121C9C2D20A8C43",
+    "629F1220B3BEC7B6400",
+    "629F1234F0050000000",
+    "629F12401020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RR": 80,
+    "I4_TPMS_POS_RR": 210,
+    "I4_TPMS_RX_RR": 100,
+    "I4_TP_RR": 2.7,
+    "I4_TP_SET_RR": 2.875,
+    "I4_TT_RR": 67
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9B",
+   "response": [
+    "629F1101B62DC9B237A",
+    "629F121C9C2D20AD739",
+    "629F1220ABEEC7B6400",
+    "629F123420050000000",
+    "629F12401020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RR": 80,
+    "I4_TPMS_POS_RR": 210,
+    "I4_TPMS_RX_RR": 100,
+    "I4_TP_RR": 2.775,
+    "I4_TP_SET_RR": 2.75,
+    "I4_TT_RR": 57
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9B",
+   "response": [
+    "629F1101B62DC9B237A",
+    "629F121C9C2D20AF039",
+    "629F1220ABEEC7B6400",
+    "629F1233A0050000000",
+    "629F12400020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RR": 80,
+    "I4_TPMS_POS_RR": 210,
+    "I4_TPMS_RX_RR": 100,
+    "I4_TP_RR": 2.8,
+    "I4_TP_SET_RR": 2.75,
+    "I4_TT_RR": 57
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9B",
+   "response": [
+    "629F1101B62DC9B237A",
+    "629F121C9C2D20B223F",
+    "629F1220B09EC7B6400",
+    "629F1234C0050000000",
+    "629F12400020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RR": 80,
+    "I4_TPMS_POS_RR": 210,
+    "I4_TPMS_RX_RR": 100,
+    "I4_TP_RR": 2.85,
+    "I4_TP_SET_RR": 2.825,
+    "I4_TT_RR": 63
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9B",
+   "response": [
+    "629F1101B62DC9B237A",
+    "629F121C9C2D20B3B3C",
+    "629F1220AF0EC7B6400",
+    "629F123410050000000",
+    "629F12401020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RR": 80,
+    "I4_TPMS_POS_RR": 210,
+    "I4_TPMS_RX_RR": 100,
+    "I4_TP_RR": 2.875,
+    "I4_TP_SET_RR": 2.8,
+    "I4_TT_RR": 60
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9B",
+   "response": [
+    "629F1101B62DC9B237A",
+    "629F121C9C2D20B5440",
+    "629F1220B22EC7B6400",
+    "629F1233C0050000000",
+    "629F12400020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RR": 80,
+    "I4_TPMS_POS_RR": 210,
+    "I4_TPMS_RX_RR": 100,
+    "I4_TP_RR": 2.9,
+    "I4_TP_SET_RR": 2.85,
+    "I4_TT_RR": 64
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9B",
+   "response": [
+    "629F1101B62DC9B237A",
+    "629F121C9C2D20B6D44",
+    "629F1220B54EC7B6400",
+    "629F123130050000000",
+    "629F12401020223FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RR": 80,
+    "I4_TPMS_POS_RR": 210,
+    "I4_TPMS_RX_RR": 100,
+    "I4_TP_RR": 2.925,
+    "I4_TP_SET_RR": 2.9,
+    "I4_TT_RR": 68
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9B",
+   "response": [
+    "629F1101B62DC9B237A",
+    "629F121C9C2D20B9F42",
+    "629F1220B3BEC7B6400",
+    "629F123380050000000",
+    "629F12400020203FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RR": 80,
+    "I4_TPMS_POS_RR": 210,
+    "I4_TPMS_RX_RR": 100,
+    "I4_TP_RR": 2.975,
+    "I4_TP_SET_RR": 2.875,
+    "I4_TT_RR": 66
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9B",
+   "response": [
+    "629F1101B62DC9B237A",
+    "629F121C9C2D20BEA48",
+    "629F1220B86EC7B6400",
+    "629F123540050000000",
+    "629F12406020303FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RR": 80,
+    "I4_TPMS_POS_RR": 210,
+    "I4_TPMS_RX_RR": 100,
+    "I4_TP_RR": 3.05,
+    "I4_TP_SET_RR": 2.95,
+    "I4_TT_RR": 72
+   }
+  },
+  {
+   "ecu": "29",
+   "did": "DC9B",
+   "response": [
+    "629F1101B62DC9B237A",
+    "629F121C9C2D20CB251",
+    "629F1220C03EC7B6400",
+    "629F123490050000000",
+    "629F12400020303FFFF"
+   ],
+   "expected": {
+    "I4_TPMS_BAT_RR": 80,
+    "I4_TPMS_POS_RR": 210,
+    "I4_TPMS_RX_RR": 100,
+    "I4_TP_RR": 3.25,
+    "I4_TP_SET_RR": 3.075,
+    "I4_TT_RR": 81
+   }
+  },
+  {
+   "ecu": "30",
+   "did": "DB99",
+   "response": [
+    "630F10662DB99000000"
+   ],
+   "expected": {
+    "I4_STEER_TQ": 0
+   }
+  },
+  {
+   "ecu": "30",
+   "did": "DB99",
+   "response": [
+    "630F10662DB99FF2B00"
+   ],
+   "expected": {
+    "I4_STEER_TQ": -1.66406
+   }
+  },
+  {
+   "ecu": "30",
+   "did": "DB99",
+   "response": [
+    "630F10662DB99FFFF00"
+   ],
+   "expected": {
+    "I4_STEER_TQ": -0.00781
+   }
+  },
+  {
+   "ecu": "56",
+   "did": "DCDD",
+   "response": [
+    "656F1100F62DCDD0000",
+    "656F121000000000201",
+    "656F122FFFFFFFFFFFF"
+   ],
+   "expected": {
+    "I4_CENTRAL_LOCK": 1,
+    "I4_DOOR_DRIVER": 0,
+    "I4_DOOR_DRIVER_REAR": 0,
+    "I4_DOOR_PASSENGER": 0,
+    "I4_DOOR_PASSENGER_REAR": 0,
+    "I4_HOOD": 0,
+    "I4_REAR_WINDOW": 2,
+    "I4_TRUNK": 0
+   }
+  },
+  {
+   "ecu": "56",
+   "did": "DCDD",
+   "response": [
+    "656F1100F62DCDD0000",
+    "656F121000000000202",
+    "656F122FFFFFFFFFFFF"
+   ],
+   "expected": {
+    "I4_CENTRAL_LOCK": 2,
+    "I4_DOOR_DRIVER": 0,
+    "I4_DOOR_DRIVER_REAR": 0,
+    "I4_DOOR_PASSENGER": 0,
+    "I4_DOOR_PASSENGER_REAR": 0,
+    "I4_HOOD": 0,
+    "I4_REAR_WINDOW": 2,
+    "I4_TRUNK": 0
+   }
+  },
+  {
+   "ecu": "56",
+   "did": "DCDD",
+   "response": [
+    "656F1100F62DCDD0001",
+    "656F121000000000203",
+    "656F122FFFFFFFFFFFF"
+   ],
+   "expected": {
+    "I4_CENTRAL_LOCK": 3,
+    "I4_DOOR_DRIVER": 0,
+    "I4_DOOR_DRIVER_REAR": 0,
+    "I4_DOOR_PASSENGER": 1,
+    "I4_DOOR_PASSENGER_REAR": 0,
+    "I4_HOOD": 0,
+    "I4_REAR_WINDOW": 2,
+    "I4_TRUNK": 0
+   }
+  },
+  {
+   "ecu": "60",
+   "did": "D107",
+   "response": [
+    "660F10562D1070000"
+   ],
+   "expected": {
+    "I4_VSS": 0
+   }
+  },
+  {
+   "ecu": "60",
+   "did": "D107",
+   "response": [
+    "660F10562D10700FF"
+   ],
+   "expected": {
+    "I4_VSS": 25.5
+   }
+  },
+  {
+   "ecu": "60",
+   "did": "D107",
+   "response": [
+    "660F10562D1070507"
+   ],
+   "expected": {
+    "I4_VSS": 128.7
+   }
+  },
+  {
+   "ecu": "60",
+   "did": "D10D",
+   "response": [
+    "660F1100B62D10D0001",
+    "660F12121FD000121FD"
+   ],
+   "expected": {
+    "I4_ODO1": 74237,
+    "I4_ODO2": 74237
+   }
+  },
+  {
+   "ecu": "60",
+   "did": "D10D",
+   "response": [
+    "660F1100B62D10D0001",
+    "660F12121FF000121FF"
+   ],
+   "expected": {
+    "I4_ODO1": 74239,
+    "I4_ODO2": 74239
+   }
+  },
+  {
+   "ecu": "60",
+   "did": "D10D",
+   "response": [
+    "660F1100B62D10D0001",
+    "660F121220000012200"
+   ],
+   "expected": {
+    "I4_ODO1": 74240,
+    "I4_ODO2": 74240
+   }
+  },
+  {
+   "ecu": "60",
+   "did": "D10D",
+   "response": [
+    "660F1100B62D10D0001",
+    "660F12125D0000125D0"
+   ],
+   "expected": {
+    "I4_ODO1": 75216,
+    "I4_ODO2": 75216
+   }
+  },
+  {
+   "ecu": "60",
+   "did": "D10D",
+   "response": [
+    "660F1100B62D10D0001",
+    "660F121B1000001B100"
+   ],
+   "expected": {
+    "I4_ODO1": 110848,
+    "I4_ODO2": 110848
+   }
+  },
+  {
+   "ecu": "60",
+   "did": "D112",
+   "response": [
+    "660F10562D1126E6F"
+   ],
+   "expected": {
+    "I4_AAT": 15
+   }
+  },
+  {
+   "ecu": "60",
+   "did": "D112",
+   "response": [
+    "660F10562D1127577"
+   ],
+   "expected": {
+    "I4_AAT": 18.5
+   }
+  },
+  {
+   "ecu": "60",
+   "did": "D112",
+   "response": [
+    "660F10562D1127777"
+   ],
+   "expected": {
+    "I4_AAT": 19.5
+   }
+  },
+  {
+   "ecu": "78",
+   "did": "D8C5",
+   "response": [
+    "678F10562D8C50000"
+   ],
+   "expected": {
+    "I4_COMP_STATE": 0
+   }
+  },
+  {
+   "ecu": "78",
+   "did": "D8C5",
+   "response": [
+    "678F10562D8C50800"
+   ],
+   "expected": {
+    "I4_COMP_STATE": 8
+   }
+  }
+ ]
+}
