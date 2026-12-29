@@ -76,11 +76,11 @@ const range = (s: Sample[], get: (p: Sample) => number | null | undefined) => {
 };
 
 interface Props {
-  values: Values; charges: ChargeSession[]; saved: boolean; demo: boolean;
+  values: Values; charges: ChargeSession[]; saved: boolean; demo: boolean; connected: boolean;
   onNote: (id: number, note: string) => void; onDelete: (id: number) => void;
 }
 
-export function Charging({ values, charges, saved, demo, onNote, onDelete }: Props) {
+export function Charging({ values, charges, saved, demo, connected, onNote, onDelete }: Props) {
   const [selected, setSelected] = useState<number | null>(null);
   const [message, setMessage] = useState('');
   const [confirming, setConfirming] = useState(false);
@@ -110,7 +110,7 @@ export function Charging({ values, charges, saved, demo, onNote, onDelete }: Pro
           <p className="charge-now">{num(-kw, -kw < 20 ? 1 : 0)}<small>kW</small></p>
           {values.I4_HVBAT_T != null && <p>Akku {num(values.I4_HVBAT_T, 1)} °C</p>}
         </>
-      ) : <h1>Lädt gerade nicht</h1>}
+      ) : <h1>{connected ? 'Lädt gerade nicht' : 'Ladungen'}</h1>}
       {!saved && <p className="notice" role="alert">Die Ladung lässt sich nicht speichern. Kopiere sie, bevor du die App schließt, und lösche alte Ladungen.</p>}
       {!session ? (
         <p>Verbinde dich beim Laden mit dem Auto und lass die App offen. Dann zeichnet sie hier die Ladekurve auf.</p>

@@ -13,11 +13,13 @@ import type { FaultResults } from './Faults';
 import { Live } from './Live';
 import { Charging } from './Charging';
 import { Tyres } from './Tyres';
+import { Trips } from './Trips';
 import { useLive, type Tab } from './useLive';
+import { useTrips } from './useTrips';
 
 const canUseBluetooth = Capacitor.isNativePlatform() || 'bluetooth' in navigator;
 
-const TABS: Record<Tab, string> = { live: 'Live', laden: 'Laden', reifen: 'Reifen', diagnose: 'Diagnose' };
+const TABS: Record<Tab, string> = { live: 'Live', fahrten: 'Fahrten', laden: 'Laden', reifen: 'Reifen', diagnose: 'Diagnose' };
 
 interface Session { elm: Elm; transport: Transport; demo: boolean }
 
@@ -38,7 +40,10 @@ export function App() {
   const [log, setLog] = useState('');
   const [copied, setCopied] = useState(false);
   const [tab, setTab] = useState<Tab>('live');
-  const live = useLive(session?.elm ?? null, tab, session?.demo ?? false);
+  /** Gespeicherte Daten ansehen, ohne mit dem Auto verbunden zu sein. */
+  const [browse, setBrowse] = useState(false);
+  const trips = useTrips(session !== null, session?.demo ?? false);
+  const live = useLive(session?.elm ?? null, tab, session?.demo ?? false, trips.sample);
   const [results, setResults] = useState<Results>({});
   const [faults, setFaults] = useState<FaultResults>({});
 
@@ -58,6 +63,7 @@ export function App() {
       setResults({});
       setFaults({});
       setTab('live');
+      setBrowse(false);
       setSession({ elm, transport, demo });
     } catch (e) {
       setError(explain(e));
@@ -87,6 +93,32 @@ export function App() {
     await s?.elm.close();
   }
 
+  const tripView = (
+    <Trips trips={trips.trips} saved={trips.saved} gps={trips.gps} demo={session?.demo ?? false} connected={session !== null}
+      onGps={trips.setGps} onDelete={trips.remove} />
+  );
+  const chargeView = (
+    <Charging values={live.values} charges={live.charges} saved={live.saved} demo={session?.demo ?? false} connected={session !== null}
+      onNote={live.setNote} onDelete={live.remove} />
+  );
+
+  if (!session && browse) {
+    return (
+      <>
+        <header>
+          <span>Nicht verbunden</span>
+          <button onClick={() => setBrowse(false)}>Zur Startseite</button>
+        </header>
+        {tab === 'laden' ? chargeView : tripView}
+        <nav aria-label="Ansichten">
+          {(['fahrten', 'laden'] as const).map((t) => (
+            <button key={t} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>{TABS[t]}</button>
+          ))}
+        </nav>
+      </>
+    );
+  }
+
   if (!session) {
     const direct = saved && (Capacitor.isNativePlatform() || canReconnect());
     return (
@@ -107,6 +139,9 @@ export function App() {
           </>
         ) : (
           <p>Dieser Browser kann nicht mit dem Dongle sprechen. Nutze dafür die iPhone-App. Die Demo läuft auch hier.</p>
+        )}
+        {(trips.trips.length > 0 || live.charges.length > 0) && (
+          <button disabled={busy} onClick={() => { setTab(trips.trips.length ? 'fahrten' : 'laden'); setBrowse(true); }}>Fahrten und Ladungen ansehen</button>
         )}
         <button disabled={busy} onClick={() => start(true)}>Demo ansehen</button>
         {error && <p className="notice" role="alert">{error}</p>}
@@ -137,10 +172,8 @@ export function App() {
         <p className="notice stale" role="status">Seit einigen Sekunden kommen keine neuen Werte. Ist das Auto noch an?</p>
       )}
       {tab === 'live' && <Live values={live.values} />}
-      {tab === 'laden' && (
-        <Charging values={live.values} charges={live.charges} saved={live.saved} demo={session.demo}
-          onNote={live.setNote} onDelete={live.remove} />
-      )}
+      {tab === 'fahrten' && tripView}
+      {tab === 'laden' && chargeView}
       {tab === 'reifen' && <Tyres values={live.values} />}
       {tab === 'diagnose' && (
         <Diagnose elm={session.elm} source={session.demo ? 'demo' : 'auto'} log={session.transport.log} results={results} onResults={setResults}

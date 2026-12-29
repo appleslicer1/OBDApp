@@ -3,7 +3,7 @@ import type { Values } from '../obd/decode';
 import type { Elm } from '../obd/elm';
 import { chargeId, deleteCharge, demoCharges, loadCharges, record, saveCharge, type ChargeSession } from './charge';
 
-export type Tab = 'live' | 'laden' | 'reifen' | 'diagnose';
+export type Tab = 'live' | 'fahrten' | 'laden' | 'reifen' | 'diagnose';
 
 /** Abstand in Sekunden; 0 heißt: in jeder Runde. Gleiche Steuergeräte stehen zusammen, das spart Umschalten. */
 type Plan = [ecu: string, did: string, every: number][];
@@ -38,7 +38,7 @@ function useAwake(on: boolean): void {
   }, [on]);
 }
 
-export function useLive(elm: Elm | null, tab: Tab, demo: boolean) {
+export function useLive(elm: Elm | null, tab: Tab, demo: boolean, onSample: (v: Values, now: number) => void) {
   const [values, setValues] = useState<Values>({});
   const [fresh, setFresh] = useState(true);
   const [charges, setCharges] = useState<ChargeSession[]>([]);
@@ -47,6 +47,8 @@ export function useLive(elm: Elm | null, tab: Tab, demo: boolean) {
   /** Neueste zuerst. Nur die erste kann noch wachsen. */
   const all = useRef<ChargeSession[]>([]);
   const due = useRef(new Map<string, number>());
+  const sample = useRef(onSample);
+  sample.current = onSample;
   useAwake(elm !== null);
 
   useEffect(() => {
@@ -80,6 +82,7 @@ export function useLive(elm: Elm | null, tab: Tab, demo: boolean) {
           }
           // Strom und Spannung liegen jetzt dicht beieinander, darum hier aufzeichnen.
           if (did === 'E561' && r.status === 'ok' && !demo) {
+            sample.current(latest.current, Date.now());
             const current = all.current[0] ?? null;
             const next = record(current, latest.current, Date.now());
             if (next && next !== current) {

@@ -51,6 +51,10 @@ Abweichung von OBDb: Der Akkustrom (`07.E561`) wird als 32-Bit-Wert gelesen, wei
 
 Akkugesundheit (`E545`) und Zellspannung (`E553`) stammen aus [einer Messung in OBDb/BMW-i4#40](https://github.com/OBDb/BMW-i4/issues/40) und liefern an dem i4 von 2024 plausible Werte. Mit einer Werkstattmessung verglichen sind sie nicht.
 
+## Fahrten und Standort
+
+Mit eingeschaltetem Standort zeichnet die App Fahrten auf. Die Daten liegen nur im Speicher des Browsers oder der App. Die Karte lädt ihre Bilder von OpenStreetMap, dort ist also sichtbar, welcher Kartenausschnitt abgerufen wird.
+
 ## Datenquelle
 
 `src/data/` ist aus [OBDb/BMW-i4](https://github.com/OBDb/BMW-i4) abgeleitet und steht unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Felder wurden umgeformt, siehe `scripts/import-obdb.py`. Vor der Veröffentlichung eines Produkts bittet OBDb um eine Nachricht an obdb@clutch.engineering.
