@@ -70,15 +70,23 @@ nav button[aria-current] { color: var(--ink); font-weight: 600; box-shadow: inse
 .car .glass { fill: var(--line); }
 .car .wheel { fill: var(--road); stroke: var(--ink); stroke-width: 5; }
 .car .pack { fill: var(--line); }
-.car .charge { fill: var(--charge); transition: width .6s; }
-.hero-values { display: flex; align-items: flex-end; justify-content: space-between; margin-top: .25rem; font-variant-numeric: tabular-nums; }
+.car .charge-level { fill: var(--charge); transition: width .6s; }
+.car .motor { fill: var(--line); }
+.car .arrow, .car .wire { fill: none; stroke: var(--charge); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.car .wire { stroke-width: 3; }
+.car .port { fill: var(--charge); }
+.car.drive .arrow { stroke: var(--blue); }
+.car.drive .motor { fill: var(--blue); }
+.car.regen .motor { fill: var(--charge); }
+.car .arrow { animation: flow 1.2s infinite; }
+@keyframes flow { 0%, 60%, 100% { opacity: .25; } 20% { opacity: 1; } }
+.hero-values { display: flex; align-items: flex-start; justify-content: space-between; margin-top: .75rem; font-variant-numeric: tabular-nums; }
 .hero-values p { margin: 0; }
 .big { font-size: 5.5rem; line-height: .9; font-weight: 600; letter-spacing: -.03em; }
 .big small { font-size: 2rem; font-weight: 400; letter-spacing: 0; margin-left: .15rem; }
-.power { text-align: right; }
-.power strong { display: block; font-size: 2rem; line-height: 1.1; font-weight: 600; }
-.power span { color: var(--soft); }
-.power.in strong { color: var(--charge); }
+.hero-values .cockpit { font-size: 1.35rem; color: var(--soft); margin-top: .35rem; }
+.power { font-size: 2rem; line-height: 1.1; font-weight: 600; text-align: right; }
+.power.regen, .power.charge { color: var(--charge); }
 .stale { padding: 0 1.25rem; margin: 0; }
 .charge-now { font-size: 3.6rem; line-height: 1; font-weight: 600; margin: 0 0 .25rem; font-variant-numeric: tabular-nums; }
 .charge-now small { font-size: 1.5rem; font-weight: 400; margin-left: .3rem; }
@@ -128,4 +136,4 @@ progress { width: 100%; height: 10px; accent-color: var(--blue); }
 .dot { flex: none; width: .75rem; height: .75rem; border-radius: 50%; border: 2px solid var(--soft); }
 .dot.ok { background: var(--charge); border-color: var(--charge); }
 .dot.error { background: var(--warn); border-color: var(--warn); }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

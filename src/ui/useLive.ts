@@ -8,7 +8,7 @@ export type Tab = 'live' | 'laden' | 'reifen' | 'diagnose';
 /** Abstand in Sekunden; 0 heißt: in jeder Runde. Gleiche Steuergeräte stehen zusammen, das spart Umschalten. */
 type Plan = [ecu: string, did: string, every: number][];
 const CORE: Plan = [
-  ['07', 'E54D', 0], ['07', 'E561', 0], ['07', 'E5CE', 5], ['07', 'E5C7', 15], ['07', 'DDC0', 15],
+  ['07', 'E54D', 0], ['07', 'E561', 0], ['07', 'E5CE', 5], ['07', 'E5C7', 5], ['07', 'DDC0', 15],
   ['07', 'E553', 15], ['07', 'E545', 600],
   ['60', 'D107', 1.5], ['60', 'D112', 60], ['60', 'D10D', 60],
 ];

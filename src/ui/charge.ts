@@ -20,6 +20,24 @@ export function isCharging(v: Values): boolean {
   return kw !== null && kw < -0.5 && v.I4_VSS === 0;
 }
 
+/**
+ * Ladestand wie im Cockpit: Energieinhalt durch nutzbare Kapazität. I4_HVBAT_SOC rechnet die
+ * Reserve des Akkus mit und liegt darum einige Prozentpunkte höher.
+ */
+export function cockpitSoc(v: Values): number | null {
+  const [kwh, cap] = [v.I4_HVBAT_E_STORED, v.I4_HVBAT_E_CAP];
+  return kwh == null || !cap ? null : Math.min(100, Math.max(0, (kwh / cap) * 100));
+}
+
+export type Flow = 'drive' | 'regen' | 'charge' | null;
+export function flow(v: Values): Flow {
+  const kw = power(v);
+  if (kw === null || Math.abs(kw) < 0.5) return null;
+  if (kw > 0) return 'drive';
+  if (isCharging(v)) return 'charge';
+  return v.I4_VSS ? 'regen' : null;
+}
+
 export function record(s: ChargeSession | null, v: Values, now: number): ChargeSession | null {
   const soc = v.I4_HVBAT_SOC;
   if (!isCharging(v) || soc == null) return s;
