@@ -8,7 +8,8 @@ import { ALL_ECUS } from './faults';
 import { Elm, VARIANTS } from './elm';
 import { parseReadResponse } from './isotp';
 import type { Transport } from './transport';
-import { openWebLink } from './webble';
+import { loadDevice, saveDevice } from './saved';
+import { forgetWebDevice, openWebLink } from './webble';
 
 /** Spielt einen Adapter nach; null als Antwort heißt: er schweigt. */
 class Fake implements Transport {
@@ -146,7 +147,7 @@ describe('Bluetooth', () => {
   function link(works: (c: { write: string; noResponse: boolean }) => boolean): BleLink {
     const subs = new Map<string, (v: DataView) => void>();
     return {
-      name: 'IOS-Vlink', services: VGATE,
+      id: 'a1', name: 'IOS-Vlink', services: VGATE,
       async subscribe(c, cb) { subs.set(c.service, cb); },
       async write(c, bytes) {
         if (!works(c)) return;
@@ -187,7 +188,7 @@ describe('Bluetooth', () => {
       getPrimaryServices: async () => [{ uuid: id('18F0'), getCharacteristics: async () => [first] }],
     };
     vi.stubGlobal('navigator', { bluetooth: { requestDevice: async () => Object.assign(new EventTarget(), { gatt }) } });
-    const l = await openWebLink([], () => {});
+    const l = await openWebLink([], null, () => {});
     const got: number[] = [];
     await l.subscribe({ service: id('18F0'), notify: id('2AF0'), write: '', noResponse: false }, (v) => got.push(v.getUint8(0)));
     for (const n of [1, 2]) {
@@ -240,5 +241,50 @@ describe('Fehlerspeicher', () => {
     expect(ALL_ECUS).toHaveLength(237);
     expect(ALL_ECUS).not.toContain('DF');
     expect(ALL_ECUS).not.toContain('F1');
+  });
+});
+
+describe('Gespeicherter Dongle', () => {
+  const saved = { id: 'a1', name: 'IOS-Vlink' };
+  const device = (id: string) => {
+    const gatt = { connect: async () => gatt, disconnect() {}, getPrimaryServices: async () => [] };
+    return Object.assign(new EventTarget(), { id, name: 'IOS-Vlink', gatt });
+  };
+  const browser = (extra: object) => {
+    const requestDevice = vi.fn(async (_: object) => device('a1'));
+    vi.stubGlobal('navigator', { bluetooth: { requestDevice, ...extra } });
+    return requestDevice;
+  };
+  afterEach(async () => { await forgetWebDevice(); vi.unstubAllGlobals(); });
+
+  it('verbindet ohne Auswahl, wenn der Browser das Gerät kennt', async () => {
+    const ask = browser({ getDevices: async () => [device('b2'), device('a1')] });
+    expect((await openWebLink([], saved, () => {})).id).toBe('a1');
+    expect(ask).not.toHaveBeenCalled();
+  });
+  it('fragt sonst einmal nach dem Namen und merkt sich das Gerät bis zum Neuladen', async () => {
+    const ask = browser({});
+    await (await openWebLink([], saved, () => {})).close();
+    await openWebLink([], saved, () => {});
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(ask.mock.calls[0][0]).toMatchObject({ filters: [{ name: 'IOS-Vlink' }] });
+    await forgetWebDevice();
+    await openWebLink([], null, () => {});
+    expect(ask.mock.calls[1][0]).toMatchObject({ acceptAllDevices: true });
+  });
+  it('gibt auf, wenn der Dongle nicht erreichbar ist', async () => {
+    vi.useFakeTimers();
+    const d = device('a1');
+    d.gatt.connect = () => new Promise(() => {});
+    browser({ getDevices: async () => [d] });
+    const result = expect(openWebLink([], saved, () => {})).rejects.toThrow(/nicht erreichbar/);
+    await vi.advanceTimersByTimeAsync(13_000);
+    await result;
+    vi.useRealTimers();
+  });
+  it('übersteht kaputte und gesperrte Speicher', () => {
+    vi.stubGlobal('localStorage', { getItem: () => '{kaputt', setItem: () => { throw new Error('voll'); } });
+    expect(loadDevice()).toBeNull();
+    expect(() => saveDevice(saved)).not.toThrow();
   });
 });

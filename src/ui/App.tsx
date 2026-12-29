@@ -5,8 +5,10 @@ import { BleTransport } from '../obd/ble';
 import { DATA_SOURCE } from '../obd/catalog';
 import { DemoTransport } from '../obd/demo';
 import { Elm } from '../obd/elm';
+import { clearDevice, loadDevice } from '../obd/saved';
 import type { Transport } from '../obd/transport';
 import { Diagnose, type Results } from './Diagnose';
+import { forgetWebDevice } from '../obd/webble';
 import type { FaultResults } from './Faults';
 import { Live } from './Live';
 import { Charging } from './Charging';
@@ -32,6 +34,7 @@ export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [saved, setSaved] = useState(loadDevice);
   const [log, setLog] = useState('');
   const [copied, setCopied] = useState(false);
   const [tab, setTab] = useState<Tab>('live');
@@ -60,8 +63,17 @@ export function App() {
       setError(explain(e));
       setLog(transport.log?.join('\n') ?? '');
     } finally {
+      setSaved(loadDevice());
       setBusy(false);
     }
+  }
+
+  function forget() {
+    clearDevice();
+    void forgetWebDevice();
+    setSaved(null);
+    setError('');
+    setLog('');
   }
 
   async function copyLog() {
@@ -84,11 +96,12 @@ export function App() {
             <ol>
               <li>Dongle in die OBD-Buchse im Fahrerfußraum stecken</li>
               <li>Fahrbereitschaft einschalten</li>
-              <li>Verbinden und „IOS-Vlink“ auswählen</li>
+              <li>{saved ? 'Verbinden' : 'Verbinden und „IOS-Vlink“ auswählen'}</li>
             </ol>
             <button className="primary" disabled={busy} onClick={() => start(false)}>
-              {busy ? 'Verbinde …' : 'Mit Dongle verbinden'}
+              {busy ? 'Verbinde …' : saved ? `Mit ${saved.name} verbinden` : 'Mit Dongle verbinden'}
             </button>
+            {saved && <button className="quiet" disabled={busy} onClick={forget}>Gespeicherten Dongle löschen</button>}
           </>
         ) : (
           <p>Dieser Browser kann nicht mit dem Dongle sprechen. Nutze dafür die iPhone-App. Die Demo läuft auch hier.</p>

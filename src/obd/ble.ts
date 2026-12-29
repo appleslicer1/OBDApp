@@ -1,5 +1,6 @@
 import { BleClient, type BleService } from '@capacitor-community/bluetooth-le';
 import { Capacitor } from '@capacitor/core';
+import { loadDevice, saveDevice, type SavedDevice } from './saved';
 import type { Transport } from './transport';
 import { openWebLink } from './webble';
 
@@ -22,6 +23,7 @@ export interface Channel { service: string; notify: string; write: string; noRes
 
 /** Ein verbundenes Gerät, unabhängig davon, ob iOS oder der Browser die Verbindung hält. */
 export interface BleLink {
+  id: string;
   name: string;
   services: Pick<BleService, 'uuid' | 'characteristics'>[];
   subscribe(ch: Channel, onValue: (v: DataView) => void): Promise<void>;
@@ -56,17 +58,20 @@ export function listChannels(services: BleLink['services']): Channel[] {
   return all.sort((a, b) => rank(a) - rank(b));
 }
 
-async function openNativeLink(onLost: () => void): Promise<BleLink> {
+async function openNativeLink(saved: SavedDevice | null, onLost: () => void): Promise<BleLink> {
   await BleClient.initialize();
   await BleClient.setDisplayStrings({
     scanning: 'Suche Dongle …', cancel: 'Abbrechen',
     availableDevices: 'Gefundene Geräte', noDeviceFound: 'Kein Gerät gefunden',
   });
-  const { deviceId, name } = await BleClient.requestDevice({ optionalServices: SERVICES, displayMode: 'list' });
+  const known = saved && (await BleClient.getDevices([saved.id]).catch(() => []))[0];
+  const { deviceId, name = saved?.name } =
+    known ?? (await BleClient.requestDevice({ optionalServices: SERVICES, displayMode: 'list' }));
   await BleClient.connect(deviceId, onLost);
   const close = () => BleClient.disconnect(deviceId).catch(() => undefined);
   try {
     return {
+      id: deviceId,
       name: name ?? 'Dongle',
       services: await BleClient.getServices(deviceId),
       subscribe: (ch, onValue) => BleClient.startNotifications(deviceId, ch.service, ch.notify, onValue),
@@ -84,8 +89,8 @@ async function openNativeLink(onLost: () => void): Promise<BleLink> {
   }
 }
 
-const openLink = (onLost: () => void) =>
-  Capacitor.isNativePlatform() ? openNativeLink(onLost) : openWebLink(SERVICES, onLost);
+const openLink = (saved: SavedDevice | null, onLost: () => void) =>
+  Capacitor.isNativePlatform() ? openNativeLink(saved, onLost) : openWebLink(SERVICES, saved, onLost);
 
 const visible = (s: string) => JSON.stringify(s).slice(1, -1);
 const id = (uuid: string) => uuid.toLowerCase().replace(/^0000(....)-0000-1000-8000-00805f9b34fb$/, '$1');
@@ -105,7 +110,7 @@ export class BleTransport implements Transport {
   }
 
   async open(onData: (text: string) => void, onLost: () => void): Promise<void> {
-    const link = await this.open_(() => {
+    const link = await this.open_(loadDevice(), () => {
       this.note('Verbindung getrennt');
       onLost();
     });
@@ -121,6 +126,8 @@ export class BleTransport implements Transport {
     }
     try {
       this.channel = await this.probe(link, onData);
+      // Erst jetzt steht fest, dass es wirklich ein OBD-Dongle ist.
+      saveDevice({ id: link.id, name: link.name });
     } catch (e) {
       await this.close();
       throw e;
