@@ -1,0 +1,57 @@
+name: iPhone-App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+    paths-ignore: ['**.md']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  ipa:
+    needs: test
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run ios:sync
+      # Unsigniert: Das Sideloading-Tool signiert die App mit der eigenen Apple-ID.
+      - name: App bauen
+        run: >
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release
+          -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          CURRENT_PROJECT_VERSION=${{ github.run_number }} build
+      - name: IPA packen
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          test -f Payload/App.app/public/index.html
+          /usr/libexec/PlistBuddy -c 'Print :NSBluetoothAlwaysUsageDescription' Payload/App.app/Info.plist
+          zip -qry i4-monitor.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: i4-monitor-ipa
+          path: i4-monitor.ipa
+          if-no-files-found: error
+          retention-days: 30
