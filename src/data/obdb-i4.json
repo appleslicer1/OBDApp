@@ -1,0 +1,1674 @@
+{
+ "source": "https://github.com/OBDb/bmw-i4",
+ "commit": "7e9e44a0faab782a2b364a0d038dcfddcf7f01fa",
+ "license": "CC BY-SA 4.0",
+ "commands": [
+  {
+   "ecu": "07",
+   "did": "DDBC",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_HVBAT_SOC_6F1",
+     "name": "HV battery charge",
+     "fmt": {
+      "len": 16,
+      "max": 100,
+      "div": 10,
+      "unit": "percent"
+     }
+    },
+    {
+     "id": "I4_HVBAT_SOC_MAX",
+     "name": "HV battery charge, maximum",
+     "fmt": {
+      "bix": 16,
+      "len": 16,
+      "max": 100,
+      "div": 10,
+      "unit": "percent"
+     }
+    },
+    {
+     "id": "I4_HVBAT_SOC_MIN",
+     "name": "HV battery charge, minimum",
+     "fmt": {
+      "bix": 32,
+      "len": 16,
+      "max": 100,
+      "div": 10,
+      "unit": "percent"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "07",
+   "did": "DDBF",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_HVBAT_CELL_V_MIN",
+     "name": "Lowest cell voltage",
+     "fmt": {
+      "len": 16,
+      "max": 65.53,
+      "div": 1000,
+      "unit": "volts"
+     }
+    },
+    {
+     "id": "I4_HVBAT_CELL_V_MAX",
+     "name": "Highest cell voltage",
+     "fmt": {
+      "bix": 16,
+      "len": 16,
+      "max": 65.53,
+      "div": 1000,
+      "unit": "volts"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "07",
+   "did": "DDC0",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_HVBAT_CT_MIN",
+     "name": "HV battery cell temperature, minimum",
+     "fmt": {
+      "len": 16,
+      "max": 327.67,
+      "min": -327.67,
+      "div": 100,
+      "sign": true,
+      "unit": "celsius"
+     }
+    },
+    {
+     "id": "I4_HVBAT_CT_MAX",
+     "name": "HV battery cell temperature, maximum",
+     "fmt": {
+      "bix": 16,
+      "len": 16,
+      "max": 327.67,
+      "min": -327.67,
+      "div": 100,
+      "sign": true,
+      "unit": "celsius"
+     }
+    },
+    {
+     "id": "I4_HVBAT_T",
+     "name": "HV battery temperature",
+     "fmt": {
+      "bix": 32,
+      "len": 16,
+      "max": 327.67,
+      "min": -327.67,
+      "div": 100,
+      "sign": true,
+      "unit": "celsius"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "07",
+   "did": "E54D",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_HVBAT_V",
+     "name": "HV battery voltage",
+     "fmt": {
+      "len": 16,
+      "max": 655.35,
+      "div": 100,
+      "unit": "volts"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "07",
+   "did": "E561",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_HVBAT_CURRENT",
+     "name": "High voltage battery current",
+     "fmt": {
+      "bix": 16,
+      "len": 16,
+      "max": 327,
+      "min": -327,
+      "mul": -1,
+      "div": 100,
+      "sign": true,
+      "unit": "amps"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "07",
+   "did": "E5C7",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_HVBAT_E_STORED",
+     "name": "HV battery energy stored",
+     "fmt": {
+      "len": 16,
+      "max": 605.35,
+      "div": 100,
+      "add": -50,
+      "unit": "kilowattHours"
+     }
+    },
+    {
+     "id": "I4_HVBAT_E_CAP",
+     "name": "HV battery energy capacity",
+     "fmt": {
+      "bix": 16,
+      "len": 16,
+      "max": 605.35,
+      "div": 100,
+      "add": -50,
+      "unit": "kilowattHours"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "07",
+   "did": "E5CE",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_HVBAT_SOC",
+     "name": "HV battery charge",
+     "fmt": {
+      "len": 16,
+      "max": 100,
+      "div": 100,
+      "unit": "percent"
+     }
+    },
+    {
+     "id": "I4_HVBAT_C_SOC_MIN",
+     "name": "Lowest cell state of charge",
+     "fmt": {
+      "bix": 16,
+      "len": 16,
+      "max": 100,
+      "div": 100,
+      "unit": "percent"
+     }
+    },
+    {
+     "id": "I4_HVBAT_C_SOC_MAX",
+     "name": "Highest cell state of charge",
+     "fmt": {
+      "bix": 32,
+      "len": 16,
+      "max": 100,
+      "div": 100,
+      "unit": "percent"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "14",
+   "did": "DEF1",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_CHG_FLAP_CLOSED",
+     "name": "Charge flap closed",
+     "fmt": {
+      "len": 16,
+      "max": 1,
+      "unit": "yesno"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "14",
+   "did": "DEF2",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_CHG_READY_6F1",
+     "name": "Charging interface ready",
+     "fmt": {
+      "len": 8,
+      "max": 1,
+      "unit": "yesno"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "14",
+   "did": "DEF3",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_CHG_LED",
+     "name": "Charge port light state",
+     "fmt": {
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "14",
+   "did": "DEF5",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_CHG_PLUG_ST",
+     "name": "Charging plug state",
+     "fmt": {
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    },
+    {
+     "id": "I4_CHG_CABLE_I",
+     "name": "Charging cable current rating",
+     "fmt": {
+      "bix": 8,
+      "len": 8,
+      "max": 255,
+      "unit": "amps"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "14",
+   "did": "DEF6",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_CHG_PILOT_ACT",
+     "name": "Charging pilot signal active",
+     "fmt": {
+      "len": 8,
+      "max": 1,
+      "unit": "offon"
+     }
+    },
+    {
+     "id": "I4_CHG_PILOT_DUTY",
+     "name": "Charging pilot duty cycle",
+     "fmt": {
+      "bix": 8,
+      "len": 8,
+      "max": 255,
+      "unit": "percent"
+     }
+    },
+    {
+     "id": "I4_CHG_PILOT_I",
+     "name": "Charging current the pilot signal allows",
+     "fmt": {
+      "bix": 16,
+      "len": 8,
+      "max": 255,
+      "unit": "amps"
+     }
+    },
+    {
+     "id": "I4_CHG_READY",
+     "name": "Ready to charge",
+     "fmt": {
+      "bix": 24,
+      "len": 8,
+      "max": 1,
+      "unit": "offon"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "14",
+   "did": "DEF7",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_DC_CTRL_1",
+     "name": "DC charge control 1",
+     "fmt": {
+      "len": 8,
+      "max": 1,
+      "unit": "offon"
+     }
+    },
+    {
+     "id": "I4_DC_CTRL_2",
+     "name": "DC charge control 2",
+     "fmt": {
+      "bix": 8,
+      "len": 8,
+      "max": 1,
+      "unit": "offon"
+     }
+    },
+    {
+     "id": "I4_DC_PERMIT",
+     "name": "DC charge permission",
+     "fmt": {
+      "bix": 16,
+      "len": 8,
+      "max": 1,
+      "unit": "yesno"
+     }
+    },
+    {
+     "id": "I4_DC_PLUG",
+     "name": "DC charge plug connected",
+     "fmt": {
+      "bix": 24,
+      "len": 8,
+      "max": 1,
+      "unit": "yesno"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "14",
+   "did": "DEF8",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_DC_CONTACTOR",
+     "name": "DC charge contactor state",
+     "fmt": {
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "14",
+   "did": "DEFA",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_DC_PIN_COVER",
+     "name": "DC charging pin cover open",
+     "fmt": {
+      "len": 8,
+      "max": 1,
+      "unit": "offon"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "15",
+   "did": "DE84",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_OBC_GRID_HZ",
+     "name": "Charger grid frequency, phase 1",
+     "fmt": {
+      "len": 8,
+      "max": 63.75,
+      "div": 4,
+      "unit": "hertz"
+     }
+    },
+    {
+     "id": "I4_OBC_DERATING",
+     "name": "Charger power reduction",
+     "fmt": {
+      "bix": 32,
+      "len": 8,
+      "max": 255,
+      "unit": "percent"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "15",
+   "did": "DE85",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_OBC_EFF_CYCLE",
+     "name": "Charge cycle efficiency",
+     "fmt": {
+      "len": 8,
+      "max": 255,
+      "unit": "percent"
+     }
+    },
+    {
+     "id": "I4_OBC_EFF_DC",
+     "name": "Charger DC efficiency",
+     "fmt": {
+      "bix": 8,
+      "len": 8,
+      "max": 255,
+      "unit": "percent"
+     }
+    },
+    {
+     "id": "I4_OBC_PWR",
+     "name": "Charger HV output power",
+     "fmt": {
+      "bix": 16,
+      "len": 16,
+      "max": 65535,
+      "unit": "watts"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "15",
+   "did": "DE86",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_OBC_AC_V_1",
+     "name": "Charger AC voltage, phase 1",
+     "fmt": {
+      "len": 16,
+      "max": 65535,
+      "unit": "volts"
+     }
+    },
+    {
+     "id": "I4_OBC_HV_V",
+     "name": "Charger HV DC voltage",
+     "fmt": {
+      "bix": 32,
+      "len": 16,
+      "max": 6553,
+      "div": 10,
+      "unit": "volts"
+     }
+    },
+    {
+     "id": "I4_OBC_KL30_V",
+     "name": "Charger 12V supply voltage",
+     "fmt": {
+      "bix": 48,
+      "len": 8,
+      "max": 25.5,
+      "div": 10,
+      "unit": "volts"
+     }
+    },
+    {
+     "id": "I4_OBC_AC_V_2",
+     "name": "Charger AC voltage, phase 2",
+     "fmt": {
+      "bix": 64,
+      "len": 16,
+      "max": 65535,
+      "unit": "volts"
+     }
+    },
+    {
+     "id": "I4_OBC_AC_V_3",
+     "name": "Charger AC voltage, phase 3",
+     "fmt": {
+      "bix": 80,
+      "len": 16,
+      "max": 65535,
+      "unit": "volts"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "15",
+   "did": "DE87",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_OBC_AC_I_1",
+     "name": "Charger AC current, phase 1",
+     "fmt": {
+      "len": 16,
+      "max": 6553,
+      "div": 10,
+      "unit": "amps"
+     }
+    },
+    {
+     "id": "I4_OBC_HV_I",
+     "name": "Charger HV DC current",
+     "fmt": {
+      "bix": 32,
+      "len": 16,
+      "max": 6348,
+      "min": -204,
+      "div": 10,
+      "add": -204.7,
+      "unit": "amps"
+     }
+    },
+    {
+     "id": "I4_OBC_AC_I_2",
+     "name": "Charger AC current, phase 2",
+     "fmt": {
+      "bix": 80,
+      "len": 16,
+      "max": 6553,
+      "div": 10,
+      "unit": "amps"
+     }
+    },
+    {
+     "id": "I4_OBC_AC_I_3",
+     "name": "Charger AC current, phase 3",
+     "fmt": {
+      "bix": 96,
+      "len": 16,
+      "max": 6553,
+      "div": 10,
+      "unit": "amps"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "1A",
+   "did": "DE8A",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_EM_I_W",
+     "name": "Drive motor phase w current",
+     "fmt": {
+      "len": 16,
+      "max": 2047,
+      "min": -2048,
+      "div": 16,
+      "sign": true,
+      "unit": "amps"
+     }
+    },
+    {
+     "id": "I4_EM_I_V",
+     "name": "Drive motor phase v current",
+     "fmt": {
+      "bix": 16,
+      "len": 16,
+      "max": 2047,
+      "min": -2048,
+      "div": 16,
+      "sign": true,
+      "unit": "amps"
+     }
+    },
+    {
+     "id": "I4_EM_I_U",
+     "name": "Drive motor phase u current",
+     "fmt": {
+      "bix": 32,
+      "len": 16,
+      "max": 2047,
+      "min": -2048,
+      "div": 16,
+      "sign": true,
+      "unit": "amps"
+     }
+    },
+    {
+     "id": "I4_EM_I_EXC",
+     "name": "Drive motor excitation current",
+     "fmt": {
+      "bix": 48,
+      "len": 16,
+      "max": 2047,
+      "min": -2048,
+      "div": 16,
+      "sign": true,
+      "unit": "amps"
+     }
+    },
+    {
+     "id": "I4_EM_INV_I_DC",
+     "name": "Drive inverter HV DC current",
+     "fmt": {
+      "bix": 64,
+      "len": 16,
+      "max": 3276,
+      "min": -3276,
+      "div": 10,
+      "sign": true,
+      "unit": "amps"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "1A",
+   "did": "DE8C",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_INV_T_U",
+     "name": "Drive inverter phase u temperature",
+     "fmt": {
+      "len": 16,
+      "max": 511,
+      "min": -511,
+      "mul": 39,
+      "div": 2500,
+      "sign": true,
+      "unit": "celsius"
+     }
+    },
+    {
+     "id": "I4_INV_T_V",
+     "name": "Drive inverter phase v temperature",
+     "fmt": {
+      "bix": 16,
+      "len": 16,
+      "max": 511,
+      "min": -511,
+      "mul": 39,
+      "div": 2500,
+      "sign": true,
+      "unit": "celsius"
+     }
+    },
+    {
+     "id": "I4_INV_T_W",
+     "name": "Drive inverter phase w temperature",
+     "fmt": {
+      "bix": 32,
+      "len": 16,
+      "max": 511,
+      "min": -511,
+      "mul": 39,
+      "div": 2500,
+      "sign": true,
+      "unit": "celsius"
+     }
+    },
+    {
+     "id": "I4_INV_T_GATE",
+     "name": "Drive inverter gate driver temperature",
+     "fmt": {
+      "bix": 48,
+      "len": 16,
+      "max": 511,
+      "min": -511,
+      "mul": 39,
+      "div": 2500,
+      "sign": true,
+      "unit": "celsius"
+     }
+    },
+    {
+     "id": "I4_DCDC_T_BOARD",
+     "name": "DC/DC converter board temperature",
+     "fmt": {
+      "bix": 64,
+      "len": 16,
+      "max": 511,
+      "min": -511,
+      "mul": 39,
+      "div": 2500,
+      "sign": true,
+      "unit": "celsius"
+     }
+    },
+    {
+     "id": "I4_OBC_T_BOARD",
+     "name": "On-board charger board temperature",
+     "fmt": {
+      "bix": 176,
+      "len": 16,
+      "max": 511,
+      "min": -511,
+      "mul": 39,
+      "div": 2500,
+      "sign": true,
+      "unit": "celsius"
+     }
+    },
+    {
+     "id": "I4_EME_T_MC0",
+     "name": "Drive electronics processor 0 temperature",
+     "fmt": {
+      "bix": 208,
+      "len": 16,
+      "max": 511,
+      "min": -511,
+      "mul": 39,
+      "div": 2500,
+      "sign": true,
+      "unit": "celsius"
+     }
+    },
+    {
+     "id": "I4_EME_T_MC2",
+     "name": "Drive electronics processor 2 temperature",
+     "fmt": {
+      "bix": 224,
+      "len": 16,
+      "max": 511,
+      "min": -511,
+      "mul": 39,
+      "div": 2500,
+      "sign": true,
+      "unit": "celsius"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "1A",
+   "did": "DEA6",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_EM_T_1",
+     "name": "Drive motor temperature 1",
+     "fmt": {
+      "len": 16,
+      "max": 511,
+      "min": -511,
+      "mul": 39,
+      "div": 2500,
+      "sign": true,
+      "unit": "celsius"
+     }
+    },
+    {
+     "id": "I4_EM_T_2",
+     "name": "Drive motor temperature 2",
+     "fmt": {
+      "bix": 16,
+      "len": 16,
+      "max": 511,
+      "min": -511,
+      "mul": 39,
+      "div": 2500,
+      "sign": true,
+      "unit": "celsius"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "1A",
+   "did": "DEA7",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_EM_RPM",
+     "name": "Drive motor speed",
+     "fmt": {
+      "len": 16,
+      "max": 27767,
+      "min": -5000,
+      "div": 2,
+      "add": -5000,
+      "unit": "rpm"
+     }
+    },
+    {
+     "id": "I4_EM_TQ",
+     "name": "Drive motor torque, actual",
+     "fmt": {
+      "bix": 16,
+      "len": 16,
+      "max": 16383,
+      "min": -16384,
+      "div": 2,
+      "sign": true,
+      "unit": "newtonMeters"
+     }
+    },
+    {
+     "id": "I4_EM_TQ_TGT",
+     "name": "Drive motor torque, requested",
+     "fmt": {
+      "bix": 32,
+      "len": 16,
+      "max": 16383,
+      "min": -16384,
+      "div": 2,
+      "sign": true,
+      "unit": "newtonMeters"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "29",
+   "did": "DBE4",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_FL_SPD",
+     "name": "Front left wheel speed",
+     "fmt": {
+      "len": 16,
+      "max": 327.67,
+      "min": -327.68,
+      "div": 100,
+      "sign": true,
+      "unit": "kilometersPerHour"
+     }
+    },
+    {
+     "id": "I4_FR_SPD",
+     "name": "Front right wheel speed",
+     "fmt": {
+      "bix": 16,
+      "len": 16,
+      "max": 327.67,
+      "min": -327.68,
+      "div": 100,
+      "sign": true,
+      "unit": "kilometersPerHour"
+     }
+    },
+    {
+     "id": "I4_RL_SPD",
+     "name": "Rear left wheel speed",
+     "fmt": {
+      "bix": 32,
+      "len": 16,
+      "max": 327.67,
+      "min": -327.68,
+      "div": 100,
+      "sign": true,
+      "unit": "kilometersPerHour"
+     }
+    },
+    {
+     "id": "I4_RR_SPD",
+     "name": "Rear right wheel speed",
+     "fmt": {
+      "bix": 48,
+      "len": 16,
+      "max": 327.67,
+      "min": -327.68,
+      "div": 100,
+      "sign": true,
+      "unit": "kilometersPerHour"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "29",
+   "did": "DBE5",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_BRAKE_P",
+     "name": "Brake pressure",
+     "fmt": {
+      "len": 16,
+      "max": 3276,
+      "min": -3276,
+      "div": 10,
+      "sign": true,
+      "unit": "bars"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "29",
+   "did": "DC98",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_TPMS_POS_FL",
+     "name": "Front left tire sensor position",
+     "fmt": {
+      "bix": 32,
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    },
+    {
+     "id": "I4_TP_FL",
+     "name": "Front left tire pressure",
+     "fmt": {
+      "bix": 40,
+      "len": 16,
+      "max": 6.3,
+      "div": 1000,
+      "nullmax": 6.3,
+      "unit": "bars"
+     }
+    },
+    {
+     "id": "I4_TT_FL",
+     "name": "Front left tire temperature",
+     "fmt": {
+      "bix": 56,
+      "len": 8,
+      "max": 255,
+      "nullmax": 255,
+      "unit": "fahrenheit"
+     }
+    },
+    {
+     "id": "I4_TP_SET_FL",
+     "name": "Front left tire pressure, set point",
+     "fmt": {
+      "bix": 64,
+      "len": 16,
+      "max": 6.3,
+      "div": 1000,
+      "nullmax": 6.3,
+      "unit": "bars"
+     }
+    },
+    {
+     "id": "I4_TPMS_RX_FL",
+     "name": "Front left tire sensor reception",
+     "fmt": {
+      "bix": 96,
+      "len": 8,
+      "max": 255,
+      "nullmax": 255,
+      "unit": "percent"
+     }
+    },
+    {
+     "id": "I4_TPMS_BAT_FL",
+     "name": "Front left tire sensor battery life, months",
+     "fmt": {
+      "bix": 120,
+      "len": 16,
+      "max": 65535,
+      "unit": "scalar"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "29",
+   "did": "DC99",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_TPMS_POS_FR",
+     "name": "Front right tire sensor position",
+     "fmt": {
+      "bix": 32,
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    },
+    {
+     "id": "I4_TP_FR",
+     "name": "Front right tire pressure",
+     "fmt": {
+      "bix": 40,
+      "len": 16,
+      "max": 6.3,
+      "div": 1000,
+      "nullmax": 6.3,
+      "unit": "bars"
+     }
+    },
+    {
+     "id": "I4_TT_FR",
+     "name": "Front right tire temperature",
+     "fmt": {
+      "bix": 56,
+      "len": 8,
+      "max": 255,
+      "nullmax": 255,
+      "unit": "fahrenheit"
+     }
+    },
+    {
+     "id": "I4_TP_SET_FR",
+     "name": "Front right tire pressure, set point",
+     "fmt": {
+      "bix": 64,
+      "len": 16,
+      "max": 6.3,
+      "div": 1000,
+      "nullmax": 6.3,
+      "unit": "bars"
+     }
+    },
+    {
+     "id": "I4_TPMS_RX_FR",
+     "name": "Front right tire sensor reception",
+     "fmt": {
+      "bix": 96,
+      "len": 8,
+      "max": 255,
+      "nullmax": 255,
+      "unit": "percent"
+     }
+    },
+    {
+     "id": "I4_TPMS_BAT_FR",
+     "name": "Front right tire sensor battery life, months",
+     "fmt": {
+      "bix": 120,
+      "len": 16,
+      "max": 65535,
+      "unit": "scalar"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "29",
+   "did": "DC9A",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_TPMS_POS_RL",
+     "name": "Rear left tire sensor position",
+     "fmt": {
+      "bix": 32,
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    },
+    {
+     "id": "I4_TP_RL",
+     "name": "Rear left tire pressure",
+     "fmt": {
+      "bix": 40,
+      "len": 16,
+      "max": 6.3,
+      "div": 1000,
+      "nullmax": 6.3,
+      "unit": "bars"
+     }
+    },
+    {
+     "id": "I4_TT_RL",
+     "name": "Rear left tire temperature",
+     "fmt": {
+      "bix": 56,
+      "len": 8,
+      "max": 255,
+      "nullmax": 255,
+      "unit": "fahrenheit"
+     }
+    },
+    {
+     "id": "I4_TP_SET_RL",
+     "name": "Rear left tire pressure, set point",
+     "fmt": {
+      "bix": 64,
+      "len": 16,
+      "max": 6.3,
+      "div": 1000,
+      "nullmax": 6.3,
+      "unit": "bars"
+     }
+    },
+    {
+     "id": "I4_TPMS_RX_RL",
+     "name": "Rear left tire sensor reception",
+     "fmt": {
+      "bix": 96,
+      "len": 8,
+      "max": 255,
+      "nullmax": 255,
+      "unit": "percent"
+     }
+    },
+    {
+     "id": "I4_TPMS_BAT_RL",
+     "name": "Rear left tire sensor battery life, months",
+     "fmt": {
+      "bix": 120,
+      "len": 16,
+      "max": 65535,
+      "unit": "scalar"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "29",
+   "did": "DC9B",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_TPMS_POS_RR",
+     "name": "Rear right tire sensor position",
+     "fmt": {
+      "bix": 32,
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    },
+    {
+     "id": "I4_TP_RR",
+     "name": "Rear right tire pressure",
+     "fmt": {
+      "bix": 40,
+      "len": 16,
+      "max": 6.3,
+      "div": 1000,
+      "nullmax": 6.3,
+      "unit": "bars"
+     }
+    },
+    {
+     "id": "I4_TT_RR",
+     "name": "Rear right tire temperature",
+     "fmt": {
+      "bix": 56,
+      "len": 8,
+      "max": 255,
+      "nullmax": 255,
+      "unit": "fahrenheit"
+     }
+    },
+    {
+     "id": "I4_TP_SET_RR",
+     "name": "Rear right tire pressure, set point",
+     "fmt": {
+      "bix": 64,
+      "len": 16,
+      "max": 6.3,
+      "div": 1000,
+      "nullmax": 6.3,
+      "unit": "bars"
+     }
+    },
+    {
+     "id": "I4_TPMS_RX_RR",
+     "name": "Rear right tire sensor reception",
+     "fmt": {
+      "bix": 96,
+      "len": 8,
+      "max": 255,
+      "nullmax": 255,
+      "unit": "percent"
+     }
+    },
+    {
+     "id": "I4_TPMS_BAT_RR",
+     "name": "Rear right tire sensor battery life, months",
+     "fmt": {
+      "bix": 120,
+      "len": 16,
+      "max": 65535,
+      "unit": "scalar"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "30",
+   "did": "DB99",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_STEER_TQ",
+     "name": "Steering torque",
+     "fmt": {
+      "len": 16,
+      "max": 255,
+      "min": -256,
+      "div": 128,
+      "sign": true,
+      "unit": "newtonMeters"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "56",
+   "did": "DCDD",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_DOOR_DRIVER",
+     "name": "Driver door open",
+     "fmt": {
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    },
+    {
+     "id": "I4_DOOR_PASSENGER",
+     "name": "Passenger door open",
+     "fmt": {
+      "bix": 8,
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    },
+    {
+     "id": "I4_DOOR_DRIVER_REAR",
+     "name": "Rear driver door open",
+     "fmt": {
+      "bix": 16,
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    },
+    {
+     "id": "I4_DOOR_PASSENGER_REAR",
+     "name": "Rear passenger door open",
+     "fmt": {
+      "bix": 24,
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    },
+    {
+     "id": "I4_HOOD",
+     "name": "Hood open",
+     "fmt": {
+      "bix": 32,
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    },
+    {
+     "id": "I4_TRUNK",
+     "name": "Trunk open",
+     "fmt": {
+      "bix": 40,
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    },
+    {
+     "id": "I4_REAR_WINDOW",
+     "name": "Rear window open",
+     "fmt": {
+      "bix": 48,
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    },
+    {
+     "id": "I4_CENTRAL_LOCK",
+     "name": "Locked",
+     "fmt": {
+      "bix": 56,
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "60",
+   "did": "D107",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_VSS",
+     "name": "Vehicle speed",
+     "fmt": {
+      "len": 16,
+      "max": 255,
+      "div": 10,
+      "unit": "kilometersPerHour"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "60",
+   "did": "D10D",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_ODO1",
+     "name": "Odometer #1",
+     "fmt": {
+      "len": 32,
+      "max": 4294967295,
+      "unit": "kilometers"
+     }
+    },
+    {
+     "id": "I4_ODO2",
+     "name": "Odometer #2",
+     "fmt": {
+      "bix": 32,
+      "len": 32,
+      "max": 4294967295,
+      "unit": "kilometers"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "60",
+   "did": "D112",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_AAT",
+     "name": "Ambient air temperature",
+     "fmt": {
+      "len": 8,
+      "max": 87.5,
+      "min": -40,
+      "div": 2,
+      "add": -40,
+      "unit": "celsius"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "60",
+   "did": "D129",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_BC_AVG_CONS",
+     "name": "Trip computer average consumption",
+     "fmt": {
+      "len": 16,
+      "max": 6553,
+      "div": 10,
+      "nullmax": 6553,
+      "unit": "kilowattHoursPer100Kilometers"
+     }
+    },
+    {
+     "id": "I4_BC_AVG_SPD",
+     "name": "Trip computer average speed",
+     "fmt": {
+      "bix": 16,
+      "len": 16,
+      "max": 655,
+      "div": 100,
+      "nullmax": 655,
+      "unit": "kilometersPerHour"
+     }
+    },
+    {
+     "id": "I4_BC_RANGE",
+     "name": "Trip computer range",
+     "fmt": {
+      "bix": 48,
+      "len": 16,
+      "max": 6553,
+      "div": 10,
+      "unit": "kilometers"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "60",
+   "did": "D12A",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_RBC_AVG_CONS",
+     "name": "Trip average consumption since reset",
+     "fmt": {
+      "len": 16,
+      "max": 6553,
+      "div": 10,
+      "unit": "kilowattHoursPer100Kilometers"
+     }
+    },
+    {
+     "id": "I4_RBC_AVG_SPD",
+     "name": "Trip average speed since reset",
+     "fmt": {
+      "bix": 16,
+      "len": 16,
+      "max": 655,
+      "div": 100,
+      "unit": "kilometersPerHour"
+     }
+    },
+    {
+     "id": "I4_RBC_DIST",
+     "name": "Trip distance since reset",
+     "fmt": {
+      "bix": 64,
+      "len": 16,
+      "max": 65535,
+      "unit": "kilometers"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "63",
+   "did": "D030",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_NBT_WHL_SPD_1",
+     "name": "Wheel sensor speed 1",
+     "fmt": {
+      "len": 16,
+      "max": 32767,
+      "min": -32768,
+      "sign": true,
+      "unit": "kilometersPerHour"
+     }
+    },
+    {
+     "id": "I4_NBT_WHL_SPD_2",
+     "name": "Wheel sensor speed 2",
+     "fmt": {
+      "bix": 16,
+      "len": 16,
+      "max": 32767,
+      "min": -32768,
+      "sign": true,
+      "unit": "kilometersPerHour"
+     }
+    },
+    {
+     "id": "I4_NBT_WHL_SPD_3",
+     "name": "Wheel sensor speed 3",
+     "fmt": {
+      "bix": 32,
+      "len": 16,
+      "max": 32767,
+      "min": -32768,
+      "sign": true,
+      "unit": "kilometersPerHour"
+     }
+    },
+    {
+     "id": "I4_NBT_WHL_SPD_4",
+     "name": "Wheel sensor speed 4",
+     "fmt": {
+      "bix": 48,
+      "len": 16,
+      "max": 32767,
+      "min": -32768,
+      "sign": true,
+      "unit": "kilometersPerHour"
+     }
+    },
+    {
+     "id": "I4_GPS_SPD",
+     "name": "Speed from satellite positioning",
+     "fmt": {
+      "bix": 80,
+      "len": 16,
+      "max": 32767,
+      "min": -32768,
+      "sign": true,
+      "unit": "kilometersPerHour"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "78",
+   "did": "D85C",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_CABIN_T",
+     "name": "Cabin temperature",
+     "fmt": {
+      "len": 8,
+      "max": 127,
+      "min": -128,
+      "sign": true,
+      "unit": "celsius"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "78",
+   "did": "D8C5",
+   "confirmed2023": true,
+   "signals": [
+    {
+     "id": "I4_COMP_STATE",
+     "name": "A/C compressor operating state",
+     "fmt": {
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "78",
+   "did": "D91A",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_AIR_DIST_L",
+     "name": "Front air distribution, left",
+     "fmt": {
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    },
+    {
+     "id": "I4_AIR_DIST_R",
+     "name": "Front air distribution, right",
+     "fmt": {
+      "bix": 8,
+      "len": 8,
+      "max": 255,
+      "unit": "scalar"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "78",
+   "did": "D92C",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_HVAC_OFF",
+     "name": "Climate control off",
+     "fmt": {
+      "len": 8,
+      "max": 1,
+      "unit": "offon"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "78",
+   "did": "D930",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_HVAC_AUC",
+     "name": "Automatic air recirculation",
+     "fmt": {
+      "len": 8,
+      "max": 1,
+      "unit": "offon"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "78",
+   "did": "D931",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_HVAC_RECIRC",
+     "name": "Recirculation",
+     "fmt": {
+      "len": 8,
+      "max": 1,
+      "unit": "offon"
+     }
+    }
+   ]
+  },
+  {
+   "ecu": "78",
+   "did": "D96B",
+   "confirmed2023": false,
+   "signals": [
+    {
+     "id": "I4_IHX_AAT",
+     "name": "Outside temperature, climate control",
+     "fmt": {
+      "len": 16,
+      "max": 16343,
+      "min": -16424,
+      "div": 2,
+      "add": -40,
+      "sign": true,
+      "unit": "celsius"
+     }
+    }
+   ]
+  }
+ ]
+}
